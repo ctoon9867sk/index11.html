@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Trilingual Scripture Memory · EN / TH / KO</title>
+<style>
+:root{
+  --bg:#eef8f5;--bg2:#f7fcfb;--c:#ffffff;--ink:#132a26;--m:#526e68;
+  --a:#0d9488;--a2:#0284c7;--as:#d9f5ef;--b:#cce7e1;
+  --w:#d97706;--ws:#fef3c7;--r:#dc2626;--rs:#fee2e2;
+  --accent-grad:linear-gradient(135deg,#0d9488 0%,#10b981 55%,#06b6d4 100%)
+}
+*{box-sizing:border-box}
+body{
+  margin:0;font-family:"Noto Sans KR","Noto Sans Thai",system-ui,-apple-system,sans-serif;
+  background:radial-gradient(circle at 12% 0%,#d8f7ee 0%,transparent 42%),radial-gradient(circle at 92% 8%,#e0f2fe 0%,transparent 38%),linear-gradient(180deg,var(--bg) 0%,var(--bg2) 100%);
+  min-height:100vh;color:var(--ink);line-height:1.6
+}
+.w{max-width:960px;margin:20px auto;padding:0 14px 44px}
+.card{
+  background:var(--c);border:1px solid var(--b);border-radius:18px;
+  padding:20px;margin-bottom:14px;box-shadow:0 10px 28px rgba(13,148,136,.07)
+}
+h1{margin:0 0 4px;font-size:1.35rem;letter-spacing:-.01em}
+h2{margin:0 0 10px;font-size:1.06rem}
+.sub{margin:0 0 12px;color:var(--m);font-size:.9rem}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px}
+.bw{justify-content:space-between}
+select,input,button{
+  font-family:inherit;font-size:.92rem;border-radius:10px;
+  border:1px solid var(--b);background:#fff;color:var(--ink);transition:.15s ease
+}
+select,button{padding:7px 12px;cursor:pointer}
+button:hover{border-color:var(--a);transform:translateY(-1px)}
+button.p,.tabs button.on{
+  background:var(--accent-grad);border-color:transparent;color:#fff;font-weight:700;
+  box-shadow:0 4px 12px rgba(13,148,136,.24)
+}
+button.s{background:var(--as);border-color:#99e0d3;color:#0f5c54;font-weight:600}
+.scope{
+  display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;
+  background:#f2fbf8;border:1px solid var(--b);border-radius:12px;margin-bottom:10px
+}
+.chk{
+  display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:9px;
+  background:#fff;border:1px solid var(--b);font-size:.87rem;cursor:pointer;user-select:none
+}
+.chk input{margin:0;accent-color:var(--a)}
+.ref{
+  display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;
+  padding:12px 15px;background:linear-gradient(90deg,#dcf7f0 0%,#e6f6fc 100%);
+  border:1px solid #bfe6de;border-radius:14px;margin-bottom:12px
+}
+.rm{font-size:1.22rem;font-weight:800;color:#0b6e66}
+.rt{font-size:.94rem;color:#274c46;font-weight:600}
+.tts-bar{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;
+  padding:9px 12px;background:#f4fbf9;border:1px solid var(--b);
+  border-radius:12px;margin-bottom:10px;font-size:.88rem
+}
+.tts-status{color:var(--m);font-size:.84rem;margin-left:auto}
+.box{
+  display:flex;flex-wrap:wrap;gap:8px 7px;padding:16px;
+  border:1.5px dashed #a8dcd1;border-radius:14px;background:#f7fcfa;
+  min-height:114px;align-items:center
+}
+.t{
+  padding:4px 10px;border-radius:8px;font-size:1.15rem;
+  background:#e6f0ed;color:var(--m);border:2px solid transparent;min-width:44px;text-align:center;
+  cursor:pointer
+}
+.t:hover{border-color:#78cfc0}
+.t.th{font-family:"Noto Sans Thai",sans-serif;font-size:1.28rem}
+.t.d{background:#d4f3ea;color:#0f3d36;font-weight:600}
+.t.cur{
+  background:#fff;border-color:var(--a);color:var(--ink);font-weight:700;
+  box-shadow:0 0 0 3px rgba(13,148,136,.16)
+}
+.t.hinted{background:var(--ws);border-color:var(--w);color:var(--w)}
+.t.speaking{outline:3px solid var(--a2);background:#e0f2fe;color:#075985}
+.inbar{display:flex;gap:8px;margin-top:12px}
+.inbar input{flex:1;padding:11px 14px;font-size:1.08rem}
+.inbar input:focus{outline:none;border-color:var(--a);box-shadow:0 0 0 3px rgba(13,148,136,.14)}
+.pg{font-size:.86rem;color:var(--m);margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px}
+.msg{color:var(--w);font-weight:700}.msg.ok{color:#0b7a70}
+.stat-bar{display:flex;flex-wrap:wrap;gap:8px;font-size:.84rem;margin-bottom:10px}
+.badge{padding:3px 10px;border-radius:999px;background:#e8f3f0;color:var(--ink);font-weight:600}
+.badge.good{background:#d2f4ec;color:#0b6e66}.badge.bad{background:var(--rs);color:var(--r)}
+.summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:12px}
+.kpi{border:1px solid var(--b);border-radius:12px;padding:12px;background:#f4fbf9}
+.kpi .lbl{font-size:.8rem;color:var(--m)}.kpi .val{font-size:1.35rem;font-weight:800;color:#0b6e66}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{padding:7px 8px;border-bottom:1px solid var(--b);text-align:left;vertical-align:middle}
+th{color:var(--m);font-weight:700}
+tr.click{cursor:pointer}tr.click:hover{background:#effaf7}tr.active{background:#d8f5ee}
+.acc{font-weight:700}.acc.low{color:var(--r)}.acc.mid{color:var(--w)}.acc.hi{color:#0b7a70}
+.note-box{border:1px solid var(--b);border-radius:14px;padding:14px;background:#f4fbf9;margin-bottom:12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;background:var(--rs);color:var(--r);font-size:.86rem;font-weight:600}
+.chip span{background:#fff;color:var(--r);border-radius:999px;padding:1px 6px;font-size:.78rem}
+
+.celeb-backdrop{position:fixed;inset:0;background:rgba(13,42,38,.36);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:999;padding:16px}
+.celeb-backdrop.show{display:flex}
+.celeb-card{position:relative;background:#fff;border:2px solid var(--a);border-radius:24px;padding:28px 32px 20px;max-width:440px;width:100%;text-align:center;box-shadow:0 24px 60px rgba(13,148,136,.26);animation:cardPop .35s cubic-bezier(.2,1.35,.4,1);overflow:hidden}
+.celeb-emoji{font-size:5.2rem;line-height:1.1;display:inline-block;animation:joyBounce .8s ease-in-out infinite}
+.celeb-title{margin:10px 0 6px;font-size:1.55rem;font-weight:800;color:#0b6e66}
+.celeb-sub{margin:0 0 14px;color:var(--m);font-size:.98rem}
+.celeb-bar-wrap{height:5px;background:#dff3ee;border-radius:999px;overflow:hidden;margin-top:14px}
+.celeb-bar{height:100%;width:100%;background:var(--accent-grad);transform-origin:left center}
+.celeb-sparkles{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:24px}
+.spark{position:absolute;font-size:1.4rem;animation:sparkRise 1.3s ease-out forwards;opacity:0}
+@keyframes cardPop{from{transform:scale(.68);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes joyBounce{0%,100%{transform:translateY(0) scale(1) rotate(0deg)}25%{transform:translateY(-14px) scale(1.12) rotate(-9deg)}50%{transform:translateY(0) scale(1.06) rotate(0deg)}75%{transform:translateY(-11px) scale(1.12) rotate(9deg)}}
+@keyframes sparkRise{0%{transform:translateY(10px) scale(.5);opacity:1}100%{transform:translateY(-90px) scale(1.35);opacity:0}}
+@keyframes barShrink{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+</style>
+</head>
+<body>
+<div class="w">
+  <div class="card">
+    <div class="row bw" style="margin-bottom:4px">
+      <h1 id="appTitle" style="margin:0">Trilingual Scripture Memory</h1>
+      <div class="row" style="margin:0">
+        <button id="soundToggle" class="s" type="button">🔊 Sound On</button>
+        <button id="testFanfare" type="button">🎺 Fanfare Preview</button>
+      </div>
+    </div>
+    <p class="sub" id="appSub">Select multiple series/groups, choose difficulty (Initial / Full word) and quiz size.</p>
+
+    <div class="scope" id="scopeBox"></div>
+    <div class="row bw">
+      <div class="row" style="margin:0">
+        <button id="selAll" type="button">All</button>
+        <button id="selWeak" type="button">Weak Only</button>
+        <select id="modeSel">
+          <option value="initial" selected>Initial Letter</option>
+          <option value="full">Full Word</option>
+        </select>
+        <select id="quizSize">
+          <option value="5">Mini 5</option>
+          <option value="10" selected>Mini 10</option>
+          <option value="20">Mini 20</option>
+          <option value="all">All Selected</option>
+        </select>
+        <button class="p" id="startShuffle" type="button">Start Mini Test</button>
+        <select id="vs" style="max-width:240px"></select>
+      </div>
+      <div class="row tabs" id="lt" style="margin:0">
+        <button data-l="en" class="on">English</button>
+        <button data-l="th">ไทย</button>
+        <button data-l="ko">한국어</button>
+      </div>
+    </div>
+
+    <div class="ref">
+      <div><span class="rm" id="rm">-</span> <span class="rt" id="rt"></span></div>
+      <div class="row" style="margin:0">
+        <button id="prev">Prev</button><button id="next">Next</button><button id="hint">Hint</button><button id="rst">Reset</button><button id="all">Reveal</button>
+      </div>
+    </div>
+
+    <div class="tts-bar">
+      <button class="s" id="speakVerse" type="button">🗣 Listen Verse</button>
+      <button id="speakCur" type="button">🔤 Current Word</button>
+      <button class="p" id="startShadow" type="button">🔁 Shadow Loop</button>
+      <select id="shadowReps" title="Repeat count">
+        <option value="1">1x</option>
+        <option value="2">2x</option>
+        <option value="3" selected>3x</option>
+        <option value="4">4x</option>
+        <option value="5">5x</option>
+      </select>
+      <select id="shadowGap" title="Pause gap">
+        <option value="1">1s gap</option>
+        <option value="2">2s gap</option>
+        <option value="3" selected>3s gap</option>
+        <option value="4">4s gap</option>
+        <option value="5">5s gap</option>
+      </select>
+      <button id="stopSpeech" type="button">⏹ Stop</button>
+      <select id="speechRate" title="Speed">
+        <option value="0.75">0.75x</option>
+        <option value="1" selected>1.0x</option>
+        <option value="1.15">1.15x</option>
+      </select>
+      <select id="voiceSel" style="max-width:210px"></select>
+      <span class="tts-status" id="ttsStatus"></span>
+    </div>
+
+    <div class="stat-bar" id="curStat"></div>
+    <div class="box" id="box"></div>
+    <div class="inbar">
+      <input id="inp" type="text" autocomplete="off" placeholder="Type initial letter & press Enter...">
+      <button class="s" id="nextVerseBtn" type="button">Next Verse</button>
+      <button class="p" id="skip">Reveal Word</button>
+    </div>
+    <div class="pg"><span id="msg" class="msg"></span><span id="cnt">0 / 0</span></div>
+  </div>
+
+  <div class="card" id="summaryCard" style="display:none">
+    <div class="row bw" style="margin-bottom:8px">
+      <h2 id="summaryTitle" style="margin:0">Mini Test Summary</h2>
+      <div class="row" style="margin:0">
+        <button class="s" id="retryMissed" type="button">Retry Missed</button>
+        <button class="p" id="restartMini" type="button">Draw Again</button>
+        <button id="hideSummary" type="button">Close</button>
+      </div>
+    </div>
+    <div class="summary-grid" id="summaryKpi"></div>
+    <div id="summaryTable"></div>
+  </div>
+
+  <div class="card">
+    <div class="row bw" style="margin-bottom:8px">
+      <h2 id="rankTitle" style="margin:0">Review Ranking</h2>
+      <div class="row" style="margin:0">
+        <button id="goWeak" type="button">Review #1 Weak</button>
+        <button id="expJson" type="button">Export JSON</button>
+        <button id="impJson" type="button">Import JSON</button>
+        <input id="jsonFile" type="file" accept=".json,application/json" style="display:none">
+        <button id="clrStat" type="button">Clear Stats</button>
+      </div>
+    </div>
+    <p class="sub" id="rankSub" style="margin-top:0">Click a row to inspect word-level error notes.</p>
+    <div class="note-box" id="wordNote" style="display:none"></div>
+    <div id="rankWrap"></div>
+  </div>
+</div>
+
+<div class="celeb-backdrop" id="celebOverlay" role="dialog" aria-modal="true" aria-labelledby="celebTitle">
+  <div class="celeb-card" id="celebCard">
+    <div class="celeb-sparkles" id="celebSparks"></div>
+    <div class="celeb-emoji" id="celebEmoji">🥳</div>
+    <div class="celeb-title" id="celebTitle">Verse Complete!</div>
+    <p class="celeb-sub" id="celebSub">Great job memorizing!</p>
+    <div class="row" style="justify-content:center;margin:0">
+      <button id="celebReplaySound" type="button">👏🎺 Replay</button>
+      <button class="p" id="celebClose" type="button">Close Now</button>
+    </div>
+    <div class="celeb-bar-wrap"><div class="celeb-bar" id="celebBar"></div></div>
+  </div>
+</div>
+
+<script>
+const I18N = {
+  en: {
+    htmlLang: "en",
+    docTitle: "Trilingual Scripture Memory · EN / TH / KO",
+    appTitle: "Trilingual Scripture Memory · Difficulty & Mini Test",
+    appSub: "Select multiple series/groups, choose difficulty (Initial / Full word) and quiz size.",
+    soundOn: "🔊 Sound On", soundOff: "🔇 Sound Off", fanfare: "🎺 Fanfare Preview",
+    all: "All", weakOnly: "Weak Only",
+    modeInitial: "Mode: Initial Letter", modeFull: "Mode: Full Word",
+    q5: "Mini 5", q10: "Mini 10", q20: "Mini 20", qAll: "All Selected",
+    startMini: "Start Mini Test",
+    prev: "Prev", next: "Next", hint: "Hint", reset: "Reset", reveal: "Reveal All",
+    speakVerse: "🗣 Listen Verse", speakCur: "🔤 Current Word", startShadow: "🔁 Shadow Loop", stopSpeech: "⏹ Stop",
+    gapOpt: s=>`${s}s gap`,
+    ttsAutoVoice: "Auto Voice", ttsNoSupport: "TTS not supported in this browser.",
+    ttsReadingVerse: "Speaking verse...", ttsReadingWord: w=>`Speaking: ${w}`, ttsDone: "Ready (click any word to hear)",
+    shadowSpeaking: (i,n)=>`Shadow ${i}/${n} · Speaking...`,
+    shadowGap: (i,n,s)=>`Shadow ${i}/${n} · Repeat aloud (${s}s)...`,
+    shadowDone: n=>`Shadow loop finished (${n}x)`,
+    phInitial: "Type initial letter (Korean syllable: Enter)...",
+    phFull: "Type full word & press Enter (punctuation optional)...",
+    nextVerse: "Next Verse", skip: "Reveal Word",
+    queueBadge: (i,n,g)=>`Queue: ${i}/${n} (${g})`,
+    modeBadge: f=>f?"Full Word":"Initial",
+    sessBadge: (ok,tot)=>`First-try: ${tot?`${ok}/${tot} (${Math.round(ok/tot*100)}%)`:"-"}`,
+    accBadge: (p,ok,tot)=>p===null?"No stats":`Accuracy: ${p}% (${ok}/${tot})`,
+    errBadge: n=>`Errors: ${n}`,
+    storeBadge: k=>`Store: ${k}`,
+    noRecord: "No record",
+    autoNextMsg: "Verse complete! Advancing automatically after celebration...",
+    allDoneMsg: "Mini test complete! Check the summary below.",
+    celebGrand: "Mini Test Mastered!", celebPerf: "Perfect Verse!", celebDone: "Verse Complete!",
+    celebGrandSub: (n,acc)=>`Completed ${n} verses · First-try accuracy ${acc}%`,
+    celebPerfSub: "Zero mistakes to the finish!",
+    celebVerseSub: (id,t,next)=>`${id} (${t}) completed!${next?" Moving to next verse...":""}`,
+    celebPreviewSub: "Applause & fanfare preview.",
+    replay: "👏🎺 Replay", closeNow: "Close Now",
+    summaryTitle: "Mini Test Summary", retryMissed: "Retry Missed", drawAgain: "Draw Again", close: "Close",
+    kpiAcc: "First-Try Accuracy", kpiDone: "Completed", kpiErr: "Word Errors", kpiTime: "Elapsed",
+    colVerse: "Verse", colFirst: "First Try", colErr: "Errors", colStatus: "Status",
+    done: "Done", inProg: "In Progress",
+    rankTitle: (l,k)=>`Review Ranking · ${l} (${k})`, rankSub: "Click a row to inspect word-level error notes for this user locale.",
+    goWeak: "Review #1 Weak", expJson: "Export JSON", impJson: "Import JSON", clrStat: "Clear Stats",
+    noRank: "No practice records in this user's storage yet.",
+    rRank: "Rank", rAcc: "First-Try Accuracy", rErr: "Errors", rRuns: "Runs",
+    notePractice: "Practice Verse", noteErr: n=>`Errors ${n}`, noteEmpty: "No word-level error notes recorded for this language.",
+    hintFull: (k,len)=>`Mismatch. Hint: ${k}··· (len ${len})`, hintInit: k=>`Try again. Hint: ${k}`,
+    hintBtn: (k,len)=>`Hint: ${k} (len ${len})`,
+    exported: l=>`Exported ${l} stats to JSON.`, imported: (n,l)=>`Imported ${n} entries into ${l} store.`, badJson: "Invalid stats JSON file.",
+    mergeConfirm: l=>`Existing ${l} stats found.\n[OK] Merge / [Cancel] Overwrite`, clearConfirm: l=>`Clear all saved ${l} stats?`,
+    noWeakAlert: "No verses below 85% accuracy yet.", noMissedAlert: "No missed or incomplete verses to retry.",
+    minGroupAlert: "At least one series/group must remain selected."
+  },
+  th: {
+    htmlLang: "th",
+    docTitle: "เครื่องจำข้อพระคัมภีร์ 3 ภาษา · EN / TH / KO",
+    appTitle: "เครื่องจำข้อพระคัมภีร์ 3 ภาษา · แบบทดสอบย่อย",
+    appSub: "เลือกหลายหมวดพร้อมกัน เลือกระดับความยาก (อักษรแรก / เต็มคำ) และจำนวนข้อ",
+    soundOn: "🔊 เปิดเสียง", soundOff: "🔇 ปิดเสียง", fanfare: "🎺 ทดลองเสียงฉลอง",
+    all: "ทั้งหมด", weakOnly: "เฉพาะจุดอ่อน",
+    modeInitial: "โหมด: อักษรแรก", modeFull: "โหมด: เต็มคำ",
+    q5: "ย่อย 5 ข้อ", q10: "ย่อย 10 ข้อ", q20: "ย่อย 20 ข้อ", qAll: "ทั้งหมดที่เลือก",
+    startMini: "เริ่มแบบทดสอบย่อย",
+    prev: "ก่อนหน้า", next: "ถัดไป", hint: "คำใบ้", reset: "เริ่มใหม่", reveal: "เปิดทั้งหมด",
+    speakVerse: "🗣 ฟังทั้งข้อ", speakCur: "🔤 คำปัจจุบัน", startShadow: "🔁 ฝึกซ้ำตาม", stopSpeech: "⏹ หยุด",
+    gapOpt: s=>`พัก ${s} วิ`,
+    ttsAutoVoice: "เสียงอัตโนมัติ", ttsNoSupport: "เบราว์เซอร์นี้ไม่รองรับ TTS",
+    ttsReadingVerse: "กำลังอ่านทั้งข้อ...", ttsReadingWord: w=>`กำลังอ่าน: ${w}`, ttsDone: "พร้อม (คลิกคำใดก็ได้เพื่อฟัง)",
+    shadowSpeaking: (i,n)=>`ฝึกซ้ำ ${i}/${n} · กำลังอ่าน...`,
+    shadowGap: (i,n,s)=>`ฝึกซ้ำ ${i}/${n} · พูดตาม (${s} วิ)...`,
+    shadowDone: n=>`ฝึกซ้ำครบ ${n} รอบแล้ว`,
+    phInitial: "พิมพ์อักษรแรกของคำแล้วกด Enter...",
+    phFull: "พิมพ์คำเต็มแล้วกด Enter (ไม่ต้องใส่วรรค/เครื่องหมาย)...",
+    nextVerse: "ข้อถัดไป", skip: "เปิดคำนี้",
+    queueBadge: (i,n,g)=>`คิว: ${i}/${n} (${g})`,
+    modeBadge: f=>f?"เต็มคำ":"อักษรแรก",
+    sessBadge: (ok,tot)=>`ถูกครั้งแรก: ${tot?`${ok}/${tot} (${Math.round(ok/tot*100)}%)`:"-"}`,
+    accBadge: (p,ok,tot)=>p===null?"ยังไม่มีสถิติ":`ความแม่นยำ: ${p}% (${ok}/${tot})`,
+    errBadge: n=>`ผิด: ${n} ครั้ง`,
+    storeBadge: k=>`ที่เก็บ: ${k}`,
+    noRecord: "ไม่มีบันทึก",
+    autoNextMsg: "ครบข้อแล้ว! หลังจบแอนิเมชันจะไปข้อถัดไปอัตโนมัติ",
+    allDoneMsg: "เสร็จสิ้นแบบทดสอบย่อยแล้ว! ดูสรุปด้านล่าง",
+    celebGrand: "ผ่านครบทุกข้อเยี่ยมมาก!", celebPerf: "แม่นยำ 100%!", celebDone: "ท่องครบข้อแล้ว!",
+    celebGrandSub: (n,acc)=>`ครบ ${n} ข้อ · ความแม่นยำครั้งแรก ${acc}%`,
+    celebPerfSub: "ไม่มีคำผิดเลย!",
+    celebVerseSub: (id,t,next)=>`${id} (${t}) สำเร็จ!${next?" กำลังไปข้อถัดไป...":""}`,
+    celebPreviewSub: "ตัวอย่างเสียงปรบมือและแตรฉลอง",
+    replay: "👏🎺 ฟังอีกครั้ง", closeNow: "ปิดทันที",
+    summaryTitle: "สรุปผลแบบทดสอบย่อย", retryMissed: "ทวนข้อที่ผิด", drawAgain: "สุ่มใหม่", close: "ปิด",
+    kpiAcc: "ความแม่นยำครั้งแรก", kpiDone: "ครบข้อ", kpiErr: "จำนวนคำผิด", kpiTime: "เวลาที่ใช้",
+    colVerse: "ข้อ", colFirst: "ครั้งแรก", colErr: "ผิด", colStatus: "สถานะ",
+    done: "ครบแล้ว", inProg: "กำลังทำ",
+    rankTitle: (l,k)=>`อันดับทบทวน · ${l} (${k})`, rankSub: "คลิกแถวเพื่อดูบันทึกคำที่มักผิดของพื้นที่เก็บข้อมูลผู้ใช้นี้",
+    goWeak: "ทวนอันดับ 1", expJson: "ส่งออก JSON", impJson: "นำเข้า JSON", clrStat: "ล้างสถิติ",
+    noRank: "ยังไม่มีบันทึกการฝึกในพื้นที่เก็บข้อมูลของผู้ใช้นี้",
+    rRank: "อันดับ", rAcc: "ความแม่นยำครั้งแรก", rErr: "ผิด", rRuns: "ครั้งที่ครบ",
+    notePractice: "ฝึกข้อนี้", noteErr: n=>`ผิด ${n} ครั้ง`, noteEmpty: "ไม่มีบันทึกคำผิดเฉพาะคำสำหรับภาษานี้",
+    hintFull: (k,len)=>`ยังไม่ตรง · คำใบ้: ${k}··· (ยาว ${len})`, hintInit: k=>`ลองอีกครั้ง · คำใบ้: ${k}`,
+    hintBtn: (k,len)=>`คำใบ้: ${k} (ยาว ${len})`,
+    exported: l=>`ส่งออกสถิติ ${l} เป็น JSON แล้ว`, imported: (n,l)=>`นำเข้า ${n} รายการไปยังที่เก็บ ${l} แล้ว`, badJson: "ไฟล์ JSON ไม่ถูกต้อง",
+    mergeConfirm: l=>`มีสถิติ ${l} เดิมอยู่\n[ตกลง] รวมเข้าด้วยกัน / [ยกเลิก] เขียนทับ`, clearConfirm: l=>`ต้องการลบสถิติ ${l} ทั้งหมดหรือไม่?`,
+    noWeakAlert: "ยังไม่มีข้อที่แม่นยำต่ำกว่า 85%", noMissedAlert: "ไม่มีข้อที่ผิดหรือค้างอยู่",
+    minGroupAlert: "ต้องเลือกอย่างน้อย 1 หมวด"
+  },
+  ko: {
+    htmlLang: "ko",
+    docTitle: "3개국어 성경 암송기 · EN / TH / KO",
+    appTitle: "3개국어 성경 암송기 · 난이도 & 미니 테스트",
+    appSub: "시리즈·그룹을 복수 선택하고 난이도(첫 글자 / 단어 전체)와 문항 수를 골라 테스트하세요.",
+    soundOn: "🔊 소리 켜짐", soundOff: "🔇 소리 꺼짐", fanfare: "🎺 축하 미리듣기",
+    all: "전체 선택", weakOnly: "약점 구절만",
+    modeInitial: "난이도: 첫 글자 입력", modeFull: "난이도: 단어 전체 입력",
+    q5: "미니 5문제", q10: "미니 10문제", q20: "미니 20문제", qAll: "선택 범위 전체",
+    startMini: "미니 테스트 시작",
+    prev: "이전", next: "다음", hint: "힌트", reset: "처음부터", reveal: "전체 보기",
+    speakVerse: "🗣 구절 듣기", speakCur: "🔤 현재 단어", startShadow: "🔁 쉐도잉 시작", stopSpeech: "⏹ 정지",
+    gapOpt: s=>`${s}초 간격`,
+    ttsAutoVoice: "자동 음성", ttsNoSupport: "이 브라우저는 TTS를 지원하지 않습니다.",
+    ttsReadingVerse: "구절을 읽는 중...", ttsReadingWord: w=>`읽는 중: ${w}`, ttsDone: "준비됨 (단어를 클릭하면 발음 재생)",
+    shadowSpeaking: (i,n)=>`쉐도잉 ${i}/${n} · 재생 중...`,
+    shadowGap: (i,n,s)=>`쉐도잉 ${i}/${n} · 따라 말하기 (${s}초)...`,
+    shadowDone: n=>`쉐도잉 완료 (${n}회)`,
+    phInitial: "암송한 단어의 첫 글자 입력 (한글 음절은 Enter)...",
+    phFull: "단어 전체를 입력하고 Enter로 확인하세요...",
+    nextVerse: "다음 구절", skip: "이 단어 열기",
+    queueBadge: (i,n,g)=>`미니 큐: ${i}/${n} (${g})`,
+    modeBadge: f=>f?"단어 전체":"첫 글자",
+    sessBadge: (ok,tot)=>`첫 시도: ${tot?`${ok}/${tot} (${Math.round(ok/tot*100)}%)`:"-"}`,
+    accBadge: (p,ok,tot)=>p===null?"기록 없음":`정답률: ${p}% (${ok}/${tot})`,
+    errBadge: n=>`오답: ${n}회`,
+    storeBadge: k=>`저장소: ${k}`,
+    noRecord: "기록 없음",
+    autoNextMsg: "문장 완성! 축하 화면이 닫히면 자동으로 다음 구절로 넘어갑니다.",
+    allDoneMsg: "미니 테스트 완료! 아래 결과 요약 카드를 확인하세요.",
+    celebGrand: "미니 테스트 완독 대성공!", celebPerf: "퍼펙트 암송 성공!", celebDone: "구절 암송 성공!",
+    celebGrandSub: (n,acc)=>`총 ${n}구절 완독 · 첫 시도 정답률 ${acc}%`,
+    celebPerfSub: "오답 없이 끝까지 해내셨어요!",
+    celebVerseSub: (id,t,next)=>`${id} (${t}) 완독!${next?" 곧 다음 구절로 넘어갑니다.":""}`,
+    celebPreviewSub: "박수와 빵빠레 축하 미리듣기입니다.",
+    replay: "👏🎺 다시 듣기", closeNow: "바로 닫기",
+    summaryTitle: "미니 테스트 결과 요약", retryMissed: "오답 구절만 재도전", drawAgain: "같은 수로 다시 뽑기", close: "닫기",
+    kpiAcc: "첫 시도 정답률", kpiDone: "완독 구절", kpiErr: "총 오답 단어", kpiTime: "소요 시간",
+    colVerse: "구절", colFirst: "첫 시도", colErr: "오답", colStatus: "상태",
+    done: "완독", inProg: "진행 중",
+    rankTitle: (l,k)=>`복습 순위 · ${l} (${k})`, rankSub: "행을 클릭하면 이 사용자 저장소의 단어별 오답 노트 요약이 열립니다.",
+    goWeak: "1순위 바로 복습", expJson: "기록 내보내기", impJson: "기록 불러오기", clrStat: "기록 초기화",
+    noRank: "이 사용자 저장소에 연습한 기록이 없습니다.",
+    rRank: "순위", rAcc: "첫 시도 정답률", rErr: "틀린 횟수", rRuns: "완독",
+    notePractice: "이 구절 바로 연습", noteErr: n=>`${n}회`, noteEmpty: "이 언어에서 기록된 단어별 오답이 없습니다.",
+    hintFull: (k,len)=>`불일치 · 힌트: ${k}··· (길이 ${len})`, hintInit: k=>`틀렸습니다 · 힌트: ${k}`,
+    hintBtn: (k,len)=>`힌트: ${k} (길이 ${len})`,
+    exported: l=>`${l} 기록을 JSON으로 내보냈습니다.`, imported: (n,l)=>`${l} 저장소에 ${n}개 항목을 불러왔습니다.`, badJson: "올바른 JSON 파일이 아닙니다.",
+    mergeConfirm: l=>`기존 ${l} 기록이 있습니다.\n[확인] 합치기 / [취소] 덮어쓰기`, clearConfirm: l=>`저장된 ${l} 암송 기록을 모두 지울까요?`,
+    noWeakAlert: "정답률 85% 미만인 약점 기록이 없습니다.", noMissedAlert: "재도전할 오답·미완독 구절이 없습니다.",
+    minGroupAlert: "최소 1개 시리즈·그룹은 선택해야 합니다."
+  }
+};
+
+const KO_BOOKS = {
+  "1 John":"요한일서","John":"요한복음","1 Corinthians":"고린도전서","Proverbs":"잠언",
+  "Acts":"사도행전","Romans":"로마서","2 Corinthians":"고린도후서","1 Peter":"베드로전서",
+  "Galatians":"갈라디아서","2 Timothy":"디모데후서","Joshua":"여호수아","Philippians":"빌립보서",
+  "Matthew":"마태복음","Hebrews":"히브리서","Isaiah":"이사야","Ephesians":"에베소서",
+  "Titus":"디도서","Revelation":"요한계시록","Lamentations":"예레미야애가","Numbers":"민수기",
+  "Psalm":"시편","Luke":"누가복음","Mark":"마가복음","Leviticus":"레위기"
+};
+function toKoRef(enRef){
+  const m = String(enRef || "").trim().match(/^(.+?)\s+(\d+:\S+)$/);
+  return m ? `${KO_BOOKS[m[1]] || m[1]} ${m[2]}` : enRef;
+}
+
+const TITLE_STORE = "mem_ko_titles_v1";
+const BASE_KO_TITLES = {
+  "BWC-1":"구원의 확신","BWC-2":"응답의 확신","BWC-3":"승리의 확신","BWC-4":"용서의 확신","BWC-5":"인도의 확신",
+  "GWC-1":"그리스도 안에 거함","GWC-2":"하나님의 말씀으로 삶","GWC-3":"성령의 인도로 삶","GWC-4":"믿음으로 삶","GWC-5":"사랑의 삶","GWC-6":"교제 안에 거함","GWC-7":"증인으로서의 삶","GWC-8":"관대한 삶",
+  "A-1":"그리스도가 중심","A-2":"그리스도가 중심","A-3":"그리스도께 순종","A-4":"그리스도께 순종","A-5":"하나님의 말씀","A-6":"하나님의 말씀","A-7":"기도","A-8":"기도","A-9":"교제","A-10":"교제","A-11":"전도와 증언","A-12":"전도와 증언",
+  "B-1":"모든 사람이 죄인","B-2":"모든 사람이 죄인","B-3":"죄의 대가","B-4":"죄의 대가","B-5":"그리스도의 대속","B-6":"그리스도의 대속","B-7":"행위가 아닌 구원","B-8":"행위가 아닌 구원","B-9":"그리스도를 영접함","B-10":"그리스도를 영접함","B-11":"구원의 확신","B-12":"구원의 확신",
+  "C-1":"하나님의 성령","C-2":"하나님의 성령","C-3":"하나님의 능력","C-4":"하나님의 능력","C-5":"하나님의 신실하심","C-6":"하나님의 신실하심","C-7":"하나님의 평강","C-8":"하나님의 평강","C-9":"하나님의 공급","C-10":"하나님의 공급","C-11":"시험 중의 도우심","C-12":"시험 중의 도우심",
+  "D-1":"그리스도를 최우선으로","D-2":"그리스도를 최우선으로","D-3":"세상과의 구별","D-4":"세상과의 구별","D-5":"견고히 서기","D-6":"견고히 서기","D-7":"타인을 섬김","D-8":"타인을 섬김","D-9":"기쁨으로 드림","D-10":"기쁨으로 드림","D-11":"세계 비전 품기","D-12":"세계 비전 품기",
+  "E-1":"사랑","E-2":"사랑","E-3":"겸손","E-4":"겸손","E-5":"순결","E-6":"순결","E-7":"정직","E-8":"정직","E-9":"믿음","E-10":"믿음","E-11":"선한 행실","E-12":"선한 행실"
+};
+function mergeSavedKoTitles(){
+  const merged = {...BASE_KO_TITLES};
+  try{
+    const saved = JSON.parse(localStorage.getItem(TITLE_STORE) || "{}");
+    if(saved && typeof saved === "object" && !Array.isArray(saved)){
+      for(const [id,val] of Object.entries(saved)){
+        if(typeof val === "string" && val.trim()) merged[id] = val.trim();
+      }
+    }
+  }catch{}
+  return merged;
+}
+const KO_TITLES = mergeSavedKoTitles();
+
+const V = [
+["BWC","BWC-1","Assurance of Salvation / ความมั่นใจในการช่วยให้รอด","1 John 5:11-12","1ยอห์น5:11-12","또 증거는 이것이니 하나님이 우리에게 영생을 주신 것과 이 생명이 그의 아들 안에 있는 그것이니라 아들이 있는 자에게는 생명이 있고 하나님의 아들이 없는 자에게는 생명이 없느니라","And this is the testimony: God has given us eternal life, and this life is in his Son. He who has the Son has life; he who does not have the Son of God does not have life.","และ\u200bพยาน\u200bหลัก\u200bฐาน\u200bนั้น\u200bก็\u200bคือ พระ\u200dเจ้า\u200bประ\u200cทาน\u200bชีวิต\u200bนิ\u200cรันดร์\u200bแก่\u200bเรา และ\u200bชีวิต\u200bนี้\u200bมี\u200bอยู่\u200bใน\u200bพระ\u200dบุตร\u200bของ\u200bพระ\u200dองค์ คน\u200bที่\u200bมี\u200bพระ\u200dบุตร\u200bก็\u200bมี\u200bชีวิต คน\u200bที่\u200bไม่\u200bมี\u200bพระ\u200dบุตร\u200bก็\u200bไม่\u200bมี\u200bชีวิต"],
+["BWC","BWC-2","Assurance of Answered Prayer / ความมั่นใจในการตอบคำอธิษฐาน","John 16:24","ยอห์น16:24","지금까지는 너희가 내 이름으로 아무것도 구하지 아니하였으나 구하라 그리하면 받으리니 너희 기쁨이 충만하리라","Until now you have not asked for anything in my name. Ask and you will receive, and your joy will be complete.","จน\u200bบัด\u200bนี้\u200bพวก\u200bท่าน\u200bก็\u200bยัง\u200bไม่\u200bได้\u200bขอ\u200bสิ่ง\u200bใด\u200bใน\u200bนาม\u200bของ\u200bเรา จง\u200bขอ\u200bเถิด\u200bแล้ว\u200bจะ\u200bได้ เพื่อ\u200bความ\u200bชื่น\u200bชม\u200bยินดี\u200bของ\u200bท่าน\u200bจะ\u200bมี\u200bเต็ม\u200dเปี่ยม"],
+["BWC","BWC-3","Assurance of Victory / ความมั่นใจในการได้รับชัยชนะ","1 Corinthians 10:13","1โครินธ์10:13","사람이 감당할 시험밖에는 너희에게 당한 것이 없나니 오직 하나님은 미쁘사 너희가 감당치 못할 시험당함을 허락지 아니하시고 시험당할 즈음에 또한 피할 길을 내사 너희로 능히 감당하게 하시느니라","No temptation has seized you except what is common to man. And God is faithful; he will not let you be tempted beyond what you can bear. But when you are tempted, he will also provide a way out so that you can stand up under it.","ไม่\u200bมี\u200bการ\u200bทด\u200bลอง\u200bใดๆ เกิด\u200bขึ้น\u200bกับ\u200bท่าน\u200bทั้ง\u200bหลาย นอก\u200bเหนือ\u200bการ\u200bทด\u200bลอง\u200bซึ่ง\u200bเคย\u200bเกิด\u200bกับ\u200bมนุษย์ พระ\u200dเจ้า\u200bทรง\u200bซื่อ\u200dสัตย์ พระ\u200dองค์\u200bจะ\u200bไม่\u200bทรง\u200bให้ พวก\u200bท่าน\u200bต้อง\u200bถูก\u200bทด\u200bลอง\u200bเกิน\u200bกว่า\u200bที่\u200bท่าน\u200bจะ\u200bทน\u200bได้ และ\u200bเมื่อ\u200bถูก\u200bทด\u200bลอง พระ\u200dองค์\u200bจะ\u200bทรง\u200bให้\u200bมี\u200bทาง\u200bออก\u200bด้วยเพื่อ\u200bพวก\u200bท่าน\u200bจะ\u200bมี\u200bกำลัง\u200bทน\u200bได้"],
+["BWC","BWC-4","Assurance of Forgiveness / ความมั่นใจในการอภัยโทษบาป","1 John 1:9","1ยอห์น1:9","만일 우리가 우리 죄를 자백하면 저는 미쁘시고 의로우사 우리 죄를 사하시며 모든 불의에서 우리를 깨끗케 하실 것이요","If we confess our sins, he is faithful and just and will forgive us our sins and purify us from all unrighteousness.","ถ้า\u200bเรา\u200bสาร\u200bภาพ\u200bบาป\u200bของ\u200bเรา พระ\u200dองค์\u200bทรง\u200bซื่อ\u200bสัตย์\u200bและ\u200bเที่ยง\u200bธรรม ก็\u200bจะ\u200bทรง\u200bโปรด\u200bยก\u200bบาป\u200bของ\u200bเรา และ\u200bจะ\u200bทรง\u200bชำระ\u200bเรา\u200bให้\u200bพ้น\u200bจาก\u200bการ\u200bอธรรม\u200bทั้ง\u200bสิ้น"],
+["BWC","BWC-5","Assurance of Guidance / ความมั่นใจในการนำทาง","Proverbs 3:5-6","สุภาษิต3:5-6","너는 마음을 다하여 여호와를 의뢰하고 네 명철을 의지하지 말라 너는 범사에 그를 인정하라 그리하면 네 길을 지도하시리라","Trust in the Lord with all your heart and lean not on your own understanding; in all your ways acknowledge him, and he will make your paths straight.","จง\u200bวาง\u200bใจ\u200bใน\u200bพระ\u200bยาห์\u200cเวห์\u200bด้วย\u200bสุด\u200dใจ\u200bของ\u200bเจ้า และ\u200bอย่า\u200bพึ่ง\u200bพา\u200bความ\u200bรอบ\u200bรู้\u200bของ\u200bตน\u200dเอง จง\u200bยอม\u200bรับ\u200bรู้\u200bพระ\u200dองค์\u200bใน\u200bทุก\u200bทาง\u200bของ\u200bเจ้า แล้ว\u200bพระ\u200dองค์\u200bเอง\u200bจะ\u200bทรง\u200bทำ\u200bให้\u200bวิถี\u200bของ\u200bเจ้า\u200bราบ\u200dรื่น"],
+["GWC","GWC-1","Living in Christ / การอยู่ในพระคริสต์","John 15:5","ยอห์น 15:5","나는 포도나무요 너희는 가지니 저가 내 안에, 내가 저 안에 있으면 이 사람은 과실을 많이 맺나니 나를 떠나서는 너희가 아무것도 할 수 없음이라","I am the vine; you are the branches. If a man remains in me and I in him, he will bear much fruit; apart from me you can do nothing.","เราเป็นเถา\u200dองุ่น พวก\u200dท่านเป็นแขนงคนที่ติด\u200dสนิทอยู่กับเราและ เราติด\u200dสนิทอยู่กับเขา คน\u200bนั้นจะเกิด\u200dผลมากเพราะว่าถ้าแยกจาก เราแล้วพวก\u200dท่านจะทำสิ่ง\u200dใดไม่\u200dได้เลย"],
+["GWC","GWC-2","Living by the Word of God / การอยู่โดยพระวจนะของพระเจ้า","Acts 20:32","กิจการของอัครทูต 20:32","지금 내가 너희를 주와 및 그 은혜의 말씀께 부탁하노니 그 말씀이 너희를 능히 든든히 세우사 거룩케 하심을 입은 모든 자 가운데 기업이 있게 하시리라","Now I commit you to God and to the word of his grace, which can build you up and give you an inheritance among all those who are sanctified.","บัด\u200bนี้ข้าพ\u200cเจ้าฝากท่านไว้กับพระ\u200dเจ้าและกับคำแห่งพระ\u200dคุณของพระ\u200dองค์ซึ่งสามารถก่อสร้างท่านขึ้นได้และให้ท่านมีมรดกด้วย\u200dกันกับบรร\u200cดาธรร\u200cมิก\u200cชน"],
+["GWC","GWC-3","Living by the Spirit of God / การอยู่กับพระวิญญาณบริสุทธิ์ของพระเจ้า","Romans 8:14","โรม 8:14","무릇 하나님의 영으로 인도함을 받는 그들은 곧 하나님의 아들이라","Because those who are led by the Spirit of God are sons of God.","เพราะ\u200bว่าพระ\u200bวิญ\u200cญาณของพระ\u200dเจ้าทรงนำใคร คนนั้นก็เป็นบุตร ของพระ\u200dเจ้า"],
+["GWC","GWC-4","Living by Faith / การอยู่โดยความเชื่อ","2 Corinthians 5:7","2โครินธ์ 5:7","이는 우리가 믿음으로 행하고 보는 것으로 하지 아니함이로라","We live by faith, not by sight.","เพราะว่าเราดำ\u200bเนินโดยความเชื่อ ไม่ใช่โดยสิ่งที่มอง\u200dเห็น"],
+["GWC","GWC-5","Living a Life of Love / การมีชีวิตอยู่ด้วยความรัก","1 John 4:11","1ยอห์น 4:11","사랑하는 자들아 하나님이 이같이 우리를 사랑하셨은즉 우리도 서로 사랑하는 것이 마땅하도다","Dear friends, since God so loved us, we also ought to love one another.","ท่านที่\u200dรักทั้ง\u200dหลาย ถ้าพระ\u200dเจ้าทรงรักเราอย่างนั้น เราก็ควรจะ รักกันและกันด้วย"],
+["GWC","GWC-6","Living in Christian Fellowship / การมีสัมพันธภาพกับคริสเตียน","1 John 1:7","1ยอห์น1:7","저가 빛 가운데 계신 것같이 우리도 빛 가운데 행하면 우리가 서로 사귐이 있고 그 아들 예수의 피가 우리를 모든 죄에서 깨끗하게 하실 것이요","But if we walk in the light, as he is in the light, we have fellowship with one another, and the blood of Jesus, his Son, purifies us from all sin.","แต่ถ้าเราเดินอยู่ในความสว่างเหมือนอย่างที่พระ\u200dองค์สถิตใน ความสว่าง เราก็มีสามัคคี\u200dธรรมซึ่งกันและกันและพระ\u200dโลหิตของ พระ\u200dเยซู\u200dคริสต์พระ\u200dบุตรของพระ\u200dองค์ ก็ชำระเราให้ปราศ\u200cจากบาป ทั้ง\u200dสิ้น"],
+["GWC","GWC-7","Living as a Witness / การอยู่โดยการเป็นพยาน","1 Peter 3:15","1เปโตร 3:15","너희 마음에 그리스도를 주로 삼아 거룩하게 하고 너희 속에 있는 소망에 관한 이유를 묻는 자에게는 대답할 것을 항상 예비하되 온유와 두려움으로 하고","But in your hearts set apart Christ as Lord. Always be prepared to give an answer to everyone who asks you to give the reason for the hope that you have. But do this with gentleness and respect,","แต่ในใจของพวก\u200dท่าน จงเคารพนับ\u200dถือพระ\u200dคริสต์ว่าเป็นองค์\u200d พระ\u200dผู้\u200dเป็น\u200dเจ้า จงเตรียม\u200dพร้อมเสมอ ที่จะอธิบายกับทุก\u200dคนที่ขอ ทราบเหตุ\u200dผลเกี่ยว\u200dกับความหวังของพวก\u200dท่าน แต่จงตอบด้วย ความสุภาพอ่อนโยนและด้วยความนับถือ"],
+["GWC","GWC-8","Living a Life of Generosity / การมีชีวิตอยู่ด้วยความเต็มใจ","2 Corinthians 9:7","2โครินธ์ 9:7","각각 그 마음에 정한 대로 할 것이요 인색함으로나 억지로 하지 말지니 하나님은 즐겨 내는 자를 사랑하시느니라","Each man should give what he has decided in his heart to give, not reluctantly or under compulsion, for God loves a cheerful giver.","แต่\u200bละ\u200bคนจงให้ตามที่เขาคิด\u200dหมายไว้ในใจ ไม่ใช่ให้ด้วยความเสีย\u200d ดาย ไม่ใช่ให้ด้วยความจำ\u200dใจ เพราะว่าพระ\u200dเจ้าทรงรักคนที่ให้ ด้วยใจยินดี"],
+["NTMS-A","A-1","Christ the Center / พระคริสต์เป็นศูนย์กลาง","2 Corinthians 5:17","2 โครินธ์ 5:17","그런즉 누구든지 그리스도안에 있으면 새로운 피조물이라. 이전 것은 지나갔으니 보라, 새것이 되었도다.","Therefore, if anyone is in Christ, he is a new creation; the old has gone, the new has come!","ฉะนั้น\u200bถ้า\u200bใคร\u200bอยู่\u200bใน\u200bพระ\u200dคริสต์ เขา\u200bก็\u200bเป็น\u200bคน\u200bที่\u200bถูก\u200bสร้าง\u200bใหม่\u200bแล้ว สิ่ง\u200bสาร\u200bพัด\u200bที่\u200bเก่าๆ ก็\u200bล่วง\u200bไป นี่\u200bแน่ะ\u200bกลาย\u200bเป็น\u200bสิ่ง\u200bใหม่\u200bทั้ง\u200bนั้น"],
+["NTMS-A","A-2","Christ the Center / พระคริสต์เป็นศูนย์กลาง","Galatians 2:20","กาลาเทีย 2:20","내가 그리스도와 함께 십자가에 못박혔나니, 그런즉 이제는 내가 산 것이 아니요 오직 내안에 그리스도께서 사신 것이라 이제 내가 육체 가운데 사는 것은 나를 사랑하사 나를 위하여 자기 몸을 버리신 하나님의 아들을 믿는 믿음 안에서 사는 것이라.","I have been crucified with Christ and I no longer live, but Christ lives in me. The life I live in the body, I live by faith in the Son of God, who loved me and gave Himself for me.","ข้าพ\u200bเจ้า\u200bถูก\u200bตรึง\u200bร่วม\u200bกับ\u200bพระ\u200dคริสต์\u200bแล้ว ข้าพ\u200bเจ้า\u200bเอง\u200bไม่\u200bมี\u200bชีวิต\u200bอยู่\u200bต่อ\u200bไป แต่\u200bพระ\u200dคริสต์\u200bต่าง\u200bหาก\u200bที่\u200bทรง\u200bมี\u200bชีวิต\u200bอยู่\u200bใน\u200bข้าพ\u200cเจ้า ชีวิต\u200bซึ่ง\u200bข้าพ\u200cเจ้า\u200bดำ\u200bเนิน\u200bอยู่\u200bใน\u200bร่าง\u200bกาย\u200bขณะ\u200bนี้ ข้าพ\u200cเจ้า\u200bดำ\u200bเนิน\u200bอยู่\u200bโดย\u200bความ\u200bเชื่อ\u200bใน\u200bพระ\u200dบุตร\u200bของ\u200bพระ\u200dเจ้า\u200bผู้\u200bได้\u200bทรง\u200bรัก\u200bข้าพ\u200cเจ้า และ\u200bได้\u200bทรง\u200bสละ\u200bพระ\u200dองค์\u200bเอง\u200bเพื่อ\u200bข้าพ\u200cเจ้า"],
+["NTMS-A","A-3","Obedience to Christ / การเชื่อฟังพระคริสต์","Romans 12:1","โรม 12:1","그러므로 형제들아, 내가 하나님의 모든 자비하심으로 너희를 권하노니 너희 몸을 하나님이 기뻐하시는 거룩한 산 제사로 드리라. 이는 너희의 드릴 영적 예배니라.","Therefore, I urge you, brothers, in view of God's mercy, to offer your bodies as living sacrifices, holy and pleasing to God- this is your spiritual act of worship.","ดัง\u200bนั้นพี่\u200bน้อง\u200bทั้ง\u200bหลายโดย\u200bเห็น\u200bแก่\u200bความ\u200bเมตตา\u200bกรุณา\u200bของ\u200bพระ\u200dเจ้า ข้าพ\u200cเจ้า\u200bจึง\u200bวิง\u200bวอน\u200bท่าน\u200bทั้ง\u200bหลาย\u200bให้\u200bถวาย\u200bตัว\u200bของ\u200bท่าน\u200bแด่\u200bพระ\u200dองค์ เพื่อ\u200bเป็น\u200bเครื่อง\u200bบูชา\u200bอัน\u200bบริ\u200cสุทธิ์\u200bที่\u200bมี\u200bชีวิต และ\u200bเป็น\u200bที่\u200bพอ\u200bพระ\u200dทัย\u200bพระ\u200dเจ้า ซึ่ง\u200bเป็น\u200bการ\u200bนมัส\u200bการ\u200bโดย\u200bวิญ\u200bญาณ\u200bจิต\u200bของ\u200bท่าน"],
+["NTMS-A","A-4","Obedience to Christ / การเชื่อฟังพระคริสต์","John 14:21","ยอห์น 14:21","나의 계명을 가지고 지키는 자라야 나를 사랑하는 자니 나를 사랑하는 자는 내 아버지께 사랑을 받을 것이요 나도 그를 사랑하여 그에게 나를 나타내리라.","Whoever has My commands and obeys them, he is the one who loves Me. He who loves Me will be loved by My Father, and I too will love him and show Myself to him.","ใคร\u200bที่\u200bมี\u200bบัญญัติ\u200bของ\u200bเรา\u200bและ\u200bประ\u200cพฤติ\u200bตาม\u200bบัญญัติ\u200bเหล่า\u200dนั้น คน\u200bนั้น\u200bเป็น\u200bคน\u200bที่\u200bรัก\u200bเรา และ\u200bคน\u200bที่\u200bรัก\u200bเรา\u200bนั้น พระ\u200bบิดา\u200bของ\u200bเรา\u200bจะ\u200bทรง\u200bรัก\u200bเขา และ\u200bเรา\u200bจะ\u200bรัก\u200bเขา\u200bและ\u200bจะ\u200bสำแดง\u200bตัว\u200bให้\u200bปรา\u200cกฏ\u200bแก่\u200bเขา”"],
+["NTMS-A","A-5","The Word / พระวจนะ","2 Timothy 3:16","2 ทิโมธี 3:16","모든 성경은 하나님의 감동으로 된 것으로, 교훈과 책망과 바르게 함과 의로 교육하기에 유익하니.","All Scripture is God-breathed and is useful for teaching, rebuking, correcting and training in righteousness.","พระ\u200bคัมภีร์\u200bทุก\u200bตอน\u200bได้\u200bรับ\u200bการ\u200bดล\u200bใจ\u200bจาก\u200bพระ\u200dเจ้า และ\u200bเป็น\u200bประ\u200cโยชน์\u200bใน\u200bการ\u200bสอน การ\u200bตัก\u200bเตือน\u200bว่า\u200bกล่าว การ\u200bแก้\u200bไข\u200bสิ่ง\u200bผิด และ\u200bการ\u200bอบรม\u200bใน\u200bความ\u200bชอบ\u200bธรรม"],
+["NTMS-A","A-6","The Word / พระวจนะ","Joshua 1:8","โยชูวา 1:8","이 율법책을 네 입에서 떠나지 말게 하며 주야로 그것을 묵상하여 그 가운데 기록한 대로 다 지켜 행하라 그리하면 네 길이 평탄하게 될 것이라 네가 형통하리라.","Do not let this Book of the Law depart from your mouth; meditate on it day and night, so that you may be careful to do everything written in it. Then you will be prosperous and successful.","อย่า\u200bให้\u200bหนัง\u200bสือ\u200bธรรม\u200bบัญญัติ\u200bนี้\u200bห่าง\u200bจาก\u200bปาก\u200bของ\u200bเจ้า แต่\u200bจง\u200bตรึก\u200bตรอง\u200bตาม\u200bนั้น\u200bทั้ง\u200bกลาง\u200bวัน\u200bและ\u200bกลาง\u200bคืน เพื่อ\u200bเจ้า\u200bจะ\u200bได้\u200bระวัง\u200bที่\u200bจะ\u200bทำ\u200bตาม\u200bข้อ\u200bความ\u200bทุก\u200bประ\u200cการ\u200bที่\u200bเขียน\u200bไว้\u200bนั้น แล้ว\u200bเจ้า\u200bจะ\u200bมี\u200bความ\u200bเจริญ และ\u200bประ\u200bสบ\u200bความ\u200bสำเร็จ"],
+["NTMS-A","A-7","Prayer / การอธิษฐาน","John 15:7","ยอห์น 15:7","너희가 내 안에 거하고 내 말이 너희 안에 거하면 무엇이든지 원하는 대로 구하라 그리하면 이루리라.","If you remain in Me and My words remain in you, ask whatever you wish, and it will be given you.","ถ้า\u200bพวก\u200bท่าน\u200bติด\u200bสนิท\u200bอยู่\u200bกับ\u200bเรา\u200bและ\u200bถ้อย\u200bคำ\u200bของ\u200bเรา\u200bติด\u200bสนิท\u200bอยู่\u200bกับ\u200bท่าน\u200bแล้ว ท่าน\u200bจะ\u200bขอ\u200bสิ่ง\u200bใด\u200bที่\u200bท่าน\u200bปรารถ\u200cนา\u200bก็\u200bจะ\u200bได้\u200bสิ่ง\u200bนั้น"],
+["NTMS-A","A-8","Prayer / การอธิษฐาน","Philippians 4:6-7","ฟิลิปปี 4:6-7","아무 것도 염려하지 말고 오직 모든 일에 기도와 간구로 너희 구할 것을 감사함으로 하나님께 아뢰라 그리하면 모든 지각에 뛰어난 하나님의 평강이 그리스도 예수 안에서 너희 마음과 생각을 지키시리라.","Do not be anxious about anything, but in everything, by prayer and petition, with thanksgiving, present your requests to God. And the peace of God, which transcends all understanding, will guard your hearts and your minds in Christ Jesus.","อย่า\u200bกระ\u200bวน\u200bกระ\u200bวาย\u200bใน\u200bสิ่ง\u200bใดๆ เลย แต่\u200bจง\u200bทูล\u200bพระ\u200dเจ้า\u200bให้\u200bทรง\u200bทราบ\u200bทุก\u200bสิ่ง\u200bที่\u200bพวก\u200bท่าน\u200bขอ โดย\u200bการ\u200bอธิษ\u200bฐาน\u200bและ\u200bการ\u200bวิง\u200bวอน พร้อม\u200bกับ\u200bการ\u200bขอบ\u200bพระ\u200dคุณ แล้ว\u200bสันติ\u200bสุข\u200bของ\u200bพระ\u200dเจ้า\u200bที่\u200bเกิน\u200bความ\u200bเข้า\u200dใจ จะ\u200bคุ้ม\u200bครอง\u200bจิต\u200bใจ\u200bและ\u200bความ\u200bคิด\u200bของ\u200bท่าน\u200bทั้ง\u200bหลาย\u200bไว้\u200bใน\u200bพระ\u200dเยซู\u200dคริสต์"],
+["NTMS-A","A-9","Fellowship / การสามัคคีธรรม","Matthew 18:20","มัทธิว 18:20","두 세 사람이 내 이름으로 모인 곳에는 나도 그들 중에 있느니라.","For where two or three come together in My name, there am I with them.","เพราะ\u200bว่า\u200bมี\u200bสอง\u200bสาม\u200bคน\u200bประ\u200cชุม\u200bกัน\u200bที่\u200bไหน\u200bใน\u200bนาม\u200bของ\u200bเรา เรา\u200bจะ\u200bอยู่\u200bท่าม\u200bกลาง\u200bพวก\u200bเขา\u200bที่\u200bนั่น”"],
+["NTMS-A","A-10","Fellowship / การสามัคคีธรรม","Hebrews 10:24-25","ฮีบรู 10:24-25","서로 돌아보아 사랑과 선행을 격려하며 모이기를 폐하는 어떤 사람들의 습관과 같이 하지 말고 오직 권하여 그날이 가까움을 볼수록 더욱 그리하자.","And let us consider how we may spur one another on toward love and good deeds. Let us not give up meeting together, as some are in the habit of doing, but let us encourage one another- and all the more as you see the Day approaching.","และ\u200bขอ\u200bให้\u200bเรา\u200bพิจาร\u200cณา\u200bดู\u200bเพื่อ\u200bจะ\u200bปลุก\u200bใจ\u200bกัน\u200bและ\u200bกัน\u200bให้\u200bมี\u200bความ\u200bรัก\u200bและ\u200bทำ\u200bความ\u200bดี อย่า\u200bขาด\u200bการ\u200bประ\u200cชุม\u200bเหมือน\u200bอย่าง\u200bบาง\u200bคน\u200bทำ\u200bเป็น\u200bนิสัย แต่\u200bจง\u200bหนุน\u200bใจ\u200bกัน\u200bให้\u200bมาก\u200bยิ่ง\u200bขึ้น เพราะ\u200bพวก\u200bท่าน\u200bก็\u200bรู้\u200bอยู่\u200bว่า\u200bวัน\u200bนั้น\u200bใกล้\u200bเข้า\u200bมา\u200bแล้ว"],
+["NTMS-A","A-11","Witnessing / การเป็นพยาน","Matthew 4:19","มัทธิว 4:19","말씀하시되 나를 따라 오너라 내가 너희로 사람을 낚는 어부가 되게 하리라 하시니.","Come, follow Me, Jesus said, and I will make you fishers of men.","พระ\u200bองค์\u200bตรัส\u200bกับ\u200bเขา\u200bทั้ง\u200bสอง\u200bว่า “จง\u200bตาม\u200bเรา\u200bมา และ\u200bเรา\u200bจะ\u200bตั้ง\u200bท่าน\u200bให้\u200bเป็น\u200bผู้\u200bหา\u200bคน\u200bดั่ง\u200bหา\u200bปลา”"],
+["NTMS-A","A-12","Witnessing / การเป็นพยาน","Romans 1:16","โรม 1:16","내가 복음을 부끄러워하지 아니하노니 이 복음은 모든 믿는 자에게 구원을 주시는 하나님의 능력이 됨이라 첫째는 유대인에게요 또한 헬라인에게로다.","I am not ashamed of the gospel, because it is the power of God for the salvation of everyone who believes: first for the Jew, then for the Gentile.","ข้าพ\u200bเจ้า\u200bไม่\u200bมี\u200bความ\u200bละ\u200bอายใน\u200bเรื่อง\u200bข่าว\u200bประ\u200cเสริฐ เพราะ\u200bว่า\u200bข่าว\u200bประ\u200bเสริฐ\u200bนั้น\u200bเป็น\u200bฤทธา\u200bนุ\u200bภาพ\u200bของ\u200bพระ\u200dเจ้า เพื่อ\u200bให้\u200bทุก\u200bคน\u200bที่\u200bเชื่อ\u200bได้\u200bรับ\u200bความ\u200bรอด พวก\u200bยิว\u200bก่อน แล้ว\u200bพวก\u200bกรีก\u200bด้วย"],
+["NTMS-B","B-1","All Have Sinned / ทุกคนทำบาป","Romans 3:23","โรม 3:23","모든 사람이 죄를 범하였으매 하나님의 영광에 이르지 못하더니.","For all have sinned and fall short of the glory of God.","เพราะ\u200bว่า\u200bทุก\u200bคน\u200bทำ\u200bบาป และ\u200bเสื่อม\u200bจาก\u200bพระ\u200dสิริ\u200bของ\u200bพระ\u200dเจ้า"],
+["NTMS-B","B-2","All Have Sinned / ทุกคนทำบาป","Isaiah 53:6","อิสยาห์ 53:6","우리는 다 양 같아서 그릇 행하여 각기 제 길로 갔거늘 여호와께서는 우리 무리의 죄악을 그에게 담당시키셨도다.","We all, like sheep, have gone astray, each of us has turned to his own way; and the Lord has laid on Him the iniquity of us all.","เรา\u200bทุก\u200bคน\u200bหลง\u200bทาง\u200bไป\u200bเหมือน\u200bแกะ ต่าง\u200bคน\u200bต่าง\u200bหัน\u200bไป\u200bตาม\u200bทาง\u200bของ\u200bตน\u200bเองและ\u200bพระ\u200bยาห์\u200bเวห์\u200bทรง\u200bวาง\u200bความ\u200bผิด\u200bบาป ของ\u200bเรา\u200bทุก\u200bคน\u200bลง\u200bบน\u200bตัว\u200bท่าน"],
+["NTMS-B","B-3","Sin's Penalty / ค่าจ้างของบาป","Romans 6:23","โรม 6:23","죄의 삯은 사망이요, 하나님의 은사는 그리스도 예수 우리 주 안에 있는 영생이니라.","For the wages of sin is death, but the gift of God is eternal life in Christ Jesus our Lord.","เพราะ\u200bว่า\u200bค่า\u200bจ้าง\u200bของ\u200bบาป\u200bคือ\u200bความ\u200bตาย แต่\u200bของ\u200bประ\u200cทาน\u200bจาก\u200bพระ\u200dเจ้า\u200bคือ\u200bชีวิต\u200bนิ\u200cรันดร์\u200bใน\u200bพระ\u200dเยซู\u200bคริสต์\u200bองค์\u200bพระ\u200dผู้\u200bเป็น\u200bเจ้า\u200bของ\u200bเรา"],
+["NTMS-B","B-4","Sin's Penalty / ค่าจ้างของบาป","Hebrews 9:27","ฮีบรู 9:27","한 번 죽는 것은 사람에게 정하신 것이요 그 후에는 심판이 있으리니.","Just as man is destined to die once, and after that to face judgement.","ตาม\u200bที่\u200bมี\u200bข้อ\u200bกำ\u200bหนด\u200bสำหรับ\u200bมนุษย์\u200bไว้\u200bแล้ว\u200bว่า\u200bจะ\u200bตาย\u200bครั้ง\u200bเดียว และ\u200bหลัง\u200bจาก\u200bนั้น\u200bก็\u200bจะ\u200bมี\u200bการ\u200bพิพาก\u200bษา\u200bฉัน\u200bใด"],
+["NTMS-B","B-5","Christ Paid the Penalty / พระคริสต์ทรงรับโทษบาป","Romans 5:8","โรม 5:8","우리가 아직 죄인 되었을 때에 그리스도께서 우리를 위하여 죽으심으로 하나님께서 우리에게 대한 자기의 사랑을 확증하셨느니라.","But God demonstrates His own love for us in this: While we were still sinners, Christ died for us.","แต่\u200bพระ\u200bเจ้า\u200bทรง\u200bสำแดง\u200bความ\u200bรัก\u200bของ\u200bพระ\u200dองค์\u200bแก่\u200bเรา คือ\u200bขณะ\u200bที่\u200bเรา\u200bยัง\u200bเป็น\u200bคน\u200bบาป\u200bอยู่\u200bนั้น พระ\u200bคริสต์\u200bสิ้น\u200bพระ\u200dชนม์\u200bเพื่อ\u200bเรา"],
+["NTMS-B","B-6","Christ Paid the Penalty / พระคริสต์ทรงรับโทษบาป","1 Peter 3:18","1 เปโตร 3:18","그리스도께서도 한 번 죄를 위하여 죽으사 의인으로서 불의한 자를 대신 하셨으니, 이는 우리를 하나님 앞으로 인도하려 하심이라. 육체로는 죽임을 당하시고 영으로는 살리심을 받으셨으니.","For Christ died for sins once for all, the righteous for the unrighteous, to bring you to God. He was put to death in the body but made alive by the Spirit.","เพราะ\u200bพระ\u200bคริสต์\u200bทรง\u200bทน\u200bทุกข์\u200bครั้ง\u200bเดียว\u200bเป็น\u200bพอ\u200bเพราะ\u200bบาป คือ\u200bพระ\u200bองค์\u200bผู้\u200bชอบ\u200bธรรม\u200bเพื่อ\u200bผู้\u200bไม่\u200bชอบ\u200bธรรม เพื่อ\u200bจะ\u200bนำ\u200bพวก\u200bท่าน\u200bไป\u200bถึง\u200bพระ\u200dเจ้า ฝ่าย\u200bกาย\u200bพระ\u200dองค์\u200bจึง\u200bสิ้น\u200bพระ\u200dชนม์ แต่\u200bฝ่าย\u200bจิต\u200bวิญ\u200cญาณ\u200bทรง\u200bคืน\u200bพระ\u200dชนม์"],
+["NTMS-B","B-7","Salvation Not by Works / ไม่ได้รับความรอดโดยการทำดี","Ephesians 2:8-9","เอเฟซัส 2:8-9","너희가 그 은혜를 인하여 믿음으로 말미암아 구원을 얻었나니, 이것이 너희에게서 난 것이 아니요 하나님의 선물이라 행위에서 난 것이 아니니, 이는 누구든지 자랑치 못하게 함이니라.","For it is by grace you have been saved, through faith- and this not from yourselves, it is the gift of God- not by works, so that no one can boast.","เพราะ\u200bว่า\u200bท่าน\u200bทั้ง\u200bหลาย\u200bได้\u200bรับ\u200bความ\u200bรอด\u200bแล้ว\u200bด้วย\u200bพระ\u200dคุณ\u200bโดย\u200bทาง\u200bความ\u200bเชื่อ ความ\u200bรอด\u200bนี้\u200bไม่\u200bใช่\u200bมา\u200bจาก\u200bตัว\u200bท่าน แต่\u200bเป็น\u200bของ\u200bประ\u200cทาน\u200bจาก\u200bพระ\u200dเจ้า ไม่\u200bใช่\u200bมา\u200bจาก\u200bการ\u200bกระ\u200cทำ เพื่อ\u200bไม่\u200bให้\u200bใคร\u200bอวด\u200bได้"],
+["NTMS-B","B-8","Salvation Not by Works / ไม่ได้รับความรอดโดยการทำดี","Titus 3:5","ทิตัส 3:5","우리를 구원하시되 우리의 행한 바 의로운 행위로 말미암지 아니하고, 오직 그의 긍휼하심을 좇아 중생의 씻음과 성령의 새롭게 하심으로 하셨나니.","He saved us, not because of righteous things we had done, but because of His mercy. He saved us through the washing of rebirth and renewal by the Holy Spirit.","พระ\u200bองค์\u200bก็\u200bทรง\u200bช่วย\u200bเรา\u200bให้\u200bรอด ไม่\u200bใช่\u200bเพราะ\u200bความ\u200bชอบ\u200bธรรม\u200bที่\u200bเรา\u200bทำ\u200bเอง แต่\u200bด้วย\u200bพระ\u200bเมตตา\u200bของ\u200bพระ\u200dองค์\u200bโดย\u200bผ่าน\u200bการ\u200bชำระ\u200bให้\u200bบัง\u200bเกิด\u200bใหม่\u200bและ\u200bสร้าง\u200bใหม่\u200bของ\u200bพระ\u200bวิญ\u200bญาณ\u200bบริ\u200cสุทธิ์"],
+["NTMS-B","B-9","Must Receive Christ / ต้องต้อนรับพระคริสต์","John 1:12","ยอห์น 1:12","영접하는 자 곧 그 이름을 믿는 자들에게는 하나님의 자녀가 되는 권세를 주셨으니.","Yet to all who received Him, to those who believed in His name, He gave the right to become children of God.","แต่\u200bทุก\u200bคน\u200bที่\u200bยอม\u200bรับ\u200bพระ\u200dองค์ คือ\u200bคน\u200bที่\u200bเชื่อ\u200bใน\u200bพระ\u200dนาม\u200bของ\u200bพระ\u200dองค์\u200bนั้น พระ\u200dองค์\u200bก็\u200bจะ\u200bประ\u200cทาน\u200bสิทธิ\u200bให้\u200bเป็น\u200bลูก\u200bของ\u200bพระ\u200dเจ้า"],
+["NTMS-B","B-10","Must Receive Christ / ต้องต้อนรับพระคริสต์","Revelation 3:20","วิวรณ์ 3:20","볼지어다, 내가 문 밖에 서서 두드리노니, 누구든지 내 음성을 듣고 문을 열면 내가 그에게로 들어가 그로 더불어 먹고 그는 나로 더불어 먹으리라.","Here I am! I stand at the door and knock. If anyone hears My voice and opens the door, I will come in and eat with him, and he with Me.","นี่\u200bแน่ะ เรา\u200bยืน\u200bเคาะ\u200bอยู่\u200bที่\u200bประตู ถ้า\u200bใคร\u200bได้\u200bยิน\u200bเสียง\u200bของ\u200bเรา\u200bและ\u200bเปิด\u200bประตู เรา\u200bจะ\u200bเข้า\u200bไป\u200bหา\u200bเขา\u200bและ\u200bจะ\u200bรับ\u200bประ\u200cทาน\u200bอาหาร\u200bร่วม\u200bกับ\u200bเขา และ\u200bเขา\u200bจะ\u200bรับ\u200bประ\u200cทาน\u200bอาหาร\u200bร่วม\u200bกับ\u200bเรา"],
+["NTMS-B","B-11","Assurance of Salvation / ความมั่นใจในการช่วยให้รอด","1 John 5:13","1 ยอห์น 5:13","내가 하나님의 아들의 이름을 믿는 너희에게 이것을 쓴 것은, 너희로 하여금 너희에게 영생이 있음을 알게 하려 함이라.","I write these things to you who believe in the name of the Son of God so that you may know that you have eternal life.","ข้อ\u200bความ\u200bเหล่า\u200bนี้\u200bข้าพ\u200cเจ้า\u200bเขียน\u200bถึง\u200bท่าน\u200bทั้ง\u200bหลาย\u200bที่\u200bวาง\u200bใจ\u200bใน\u200bพระ\u200dนาม\u200bของ\u200bพระ\u200dบุตร\u200bของ\u200bพระ\u200dเจ้า เพื่อ\u200bให้\u200bท่าน\u200bรู้\u200bว่า\u200bท่าน\u200bมี\u200bชีวิต\u200bนิ\u200cรันดร์"],
+["NTMS-B","B-12","Assurance of Salvation / ความมั่นใจในการช่วยให้รอด","John 5:24","ยอห์น 5:24","내가 진실로 진실로 너희에게 이르노니, 내 말을 듣고 또 나 보내신 이를 믿는 자는, 영생을 얻었고 심판에 이르지 아니하나니 사망에서 생명으로 옮겼느니라.","I tell you the truth, whoever hears My word and believes Him who sent Me has eternal life and will not be condemned; he has crossed over from death to life.","เรา\u200bบอก\u200bความ\u200bจริง\u200bกับ\u200bพวก\u200bท่าน\u200bว่า ถ้า\u200bใคร\u200bฟัง\u200bคำ\u200bของ\u200bเรา\u200bและ\u200bวาง\u200bใจ\u200bผู้\u200bทรง\u200bใช้\u200bเรา\u200bมา คน\u200bนั้น\u200bก็\u200bมี\u200bชีวิต\u200bนิ\u200cรันดร์\u200bและ\u200bไม่\u200bถูก\u200bพิพาก\u200bษา แต่\u200bผ่าน\u200bพ้น\u200bความ\u200bตาย\u200bไป\u200bสู่\u200bชีวิต\u200bแล้ว"],
+["NTMS-C","C-1","His Spirit / พระวิญญาณบริสุทริ์ของพระเจ้า","1 Corinthians 3:16","1 โครินธ์ 3:16","너희가 하나님의 성전인 것과 하나님의 성령이 너희 안에 거하시는 것을 알지 못하느뇨.","Don't you know that you yourselves are God's temple and that God's Spirit lives in you?","ท่าน\u200bทั้ง\u200bหลาย\u200bรู้\u200bแล้ว\u200bไม่\u200bใช่\u200bหรือ\u200bว่า\u200bพวก\u200bท่าน\u200bเป็น\u200bวิหาร\u200bของ\u200bพระ\u200dเจ้า และ\u200bพระ\u200bวิญ\u200cญาณ\u200bของ\u200bพระ\u200dเจ้า\u200bสถิต\u200bอยู่\u200bใน\u200bพวก\u200bท่าน?"],
+["NTMS-C","C-2","His Spirit / พระวิญญาณบริสุทริ์ของพระเจ้า","1 Corinthians 2:12","1 โครินธ์ 2:12","우리가 세상의 영을 받지 아니하고 오직 하나님께로 온 영을 받았으니, 이는 우리로 하여금 하나님께서 우리에게 은혜로 주신 것들을 알게 하려 하심이라.","We have not received the spirit of the world but the Spirit who is from God, that we may understand what God has freely given us.","เรา\u200bไม่\u200bได้\u200bรับ\u200bวิญ\u200bญาณ\u200bของ\u200bโลก แต่\u200bได้\u200bรับ\u200bพระ\u200bวิญ\u200bญาณ\u200bซึ่ง\u200bมา\u200bจาก\u200bพระ\u200dเจ้า เพื่อ\u200bจะ\u200bได้\u200bรู้\u200bถึง\u200bสิ่ง\u200bต่างๆ ที่\u200bพระ\u200dเจ้า\u200bประ\u200cทาน\u200bแก่\u200bเรา"],
+["NTMS-C","C-3","His Strength / ฤทธิ์อำนาจของพระเจ้า","Isaiah 41:10","อิสยาห์ 41:10","두려워 말라. 내가 너와 함께 함이니라. 놀라지 말라. 나는 네 하나님이 됨이니라. 내가 너를 굳세게 하리라. 참으로 너를 도와 주리라. 참으로 나의 의로운 오른손으로 너를 붙들리라.","So do not fear, for I am with you; do not be dismayed, for I am your God. I will strengthen you and help you; I will uphold you with My righteous right hand.","อย่า\u200bกลัว\u200bเลย เพราะ\u200bเรา\u200bอยู่\u200bกับ\u200bเจ้า อย่า\u200bขยาด เพราะ\u200bเรา\u200bเป็น\u200bพระ\u200dเจ้า\u200bของ\u200bเจ้า เรา\u200bจะ\u200bเสริม\u200bกำลัง\u200bเจ้า เรา\u200bจะ\u200bช่วย\u200bเจ้า เรา\u200bจะ\u200bชู\u200bเจ้า ด้วย\u200bมือ\u200bขวา\u200bอัน\u200bชอบ\u200bธรรม\u200bของ\u200bเรา"],
+["NTMS-C","C-4","His Strength / ฤทธิ์อำนาจของพระเจ้า","Philippians 4:13","ฟิลิปปี 4:13","내게 능력 주시는 자 안에서 내가 모든 것을 할 수 있느니라.","I can do everything through Him who gives me strength.","ข้าพ\u200bเจ้า\u200bเผชิญ\u200bได้\u200bทุก\u200bอย่าง\u200bโดย\u200bพระ\u200dองค์\u200bผู้\u200bทรง\u200bเสริม\u200bกำลัง\u200bข้าพ\u200cเจ้า"],
+["NTMS-C","C-5","His Faithfulness / ความเชื่อใจในพระเจ้า","Lamentations 3:22-23","เพลงคร่ำครวญ 3:22-23","여호와의 자비와 긍휼이 무궁하시므로 우리가 진멸되지 아니함이니이다. 이것이 아침마다 새로우니 주의 성실이 크도소이다.","Because of the Lord's great love, we are not consumed, for His compassions never fail. They are new every morning; great is Your faithfulness.","ความ\u200bรัก\u200bมั่น\u200bคง\u200bของ\u200bพระ\u200bยาห์\u200cเวห์\u200bไม่\u200bเคย\u200bหยุด\u200bยั้งและ\u200bพระ\u200bกรุณา ของพระ\u200dองค์\u200bไม่\u200bมี\u200bสิ้น\u200bสุด เป็น\u200bของ\u200bใหม่\u200bทุก\u200bเวลา\u200bเช้าความ\u200bเที่ยง\u200bตรง ของพระ\u200dองค์\u200bใหญ่\u200bยิ่ง\u200dนัก"],
+["NTMS-C","C-6","His Faithfulness / ความเชื่อใจในพระเจ้า","Numbers 23:19","กันดารวิถี 23:19","하나님은 인생이 아니시니 식언치 않으시고, 인자가 아니시니 후회가 없으시도다. 어찌 그 말씀하신 바를 행치 않으시며, 하신 말씀을 실행치 않으시랴.","God is not a man, that He should lie, nor a son of man, that He should change His mind. Does He speak and then not act? Does He promise and not fulfill?","พระ\u200bเจ้า\u200bทรง\u200bไม่\u200bใช่\u200bมนุษย์\u200bที่\u200bจะ\u200bมุสา และ\u200bไม่\u200bได้\u200bทรง\u200bเป็น\u200bบุตร\u200bของ\u200bมนุษย์\u200bที่\u200bจะ\u200bต้อง\u200bกลับ\u200bใจ พระ\u200bองค์\u200bจะ\u200bไม่\u200bทรง\u200bทำ\u200bตาม\u200bที่\u200bตรัส\u200bไว้\u200bแล้ว\u200bหรือ? พระ\u200bองค์\u200bจะ\u200bไม่\u200bทรง\u200bทำ\u200bให้\u200bสำเร็จ\u200bตาม\u200bที่\u200bทรง\u200bลั่น\u200bวาจา\u200bไว้\u200bแล้ว\u200bหรือ?"],
+["NTMS-C","C-7","His Peace / สันติสุขของพระเจ้า","Isaiah 26:3","อิสยาห์ 26:3","주께서 심지가 견고한 자를 평강에 평강으로 지키시리니, 이는 그가 주를 의뢰함이니이다.","You will keep in perfect peace him whose mind is steadfast, because he trusts in You.","พระ\u200bองค์\u200bจะ\u200bทรง\u200bพิ\u200cทักษ์\u200bผู้\u200bมี\u200bใจ\u200bแน่ว\u200dแน่\u200bไว้\u200bใน\u200bสวัสดิ\u200bภาพ\u200bที่\u200bสม\u200bบูรณ์ เพราะ\u200bเขา\u200bวาง\u200bใจ\u200bใน\u200bพระ\u200dองค์"],
+["NTMS-C","C-8","His Peace / สันติสุขของพระเจ้า","1 Peter 5:7","1 เปโตร 5:7","너희 염려를 다 주께 맡겨 버리라. 이는 저가 너희를 권고하심이니라.","Cast all your anxiety on Him because He cares for you.","จง\u200bละ\u200bความ\u200bกัง\u200bวล\u200bทุก\u200bอย่าง\u200bของ\u200bพวก\u200bท่าน\u200bไว้\u200bกับ\u200bพระ\u200dองค์ เพราะ\u200bว่า\u200bพระ\u200dองค์\u200bทรง\u200bห่วง\u200bใย\u200bท่าน\u200bทั้ง\u200bหลาย"],
+["NTMS-C","C-9","His Provision / เสบียงของพระเจ้า","Romans 8:32","โรม 8:32","자기 아들을 아끼지 아니하시고 우리 모든 사람을 위하여 내어주신 이가 어찌 그 아들과 함께 모든 것을 우리에게 은사로 주지 아니하시겠느뇨.","He who did not spare His own Son, but gave Him up for us all – how will He not also, along with Him, graciously give us all things?","พระ\u200bองค์\u200bผู้\u200bไม่\u200bทรง\u200bหวง\u200bพระ\u200bบุตร\u200bของ\u200bพระ\u200dองค์\u200bเอง แต่\u200bประ\u200cทาน\u200bพระ\u200bบุตร\u200bนั้น\u200bเพื่อ\u200bเรา\u200bทุก\u200bคน ถ้า\u200bเช่น\u200bนั้น\u200bพระ\u200bองค์\u200bจะ\u200bไม่\u200bประ\u200cทาน\u200bสิ่ง\u200bสาร\u200bพัด\u200bให้\u200bเรา\u200bด้วย\u200bกัน\u200bกับ\u200bพระ\u200bบุตร\u200bนั้น\u200bหรือ"],
+["NTMS-C","C-10","His Provision / เสบียงของพระเจ้า","Philippians 4:19","ฟิลิปปี 4:19","나의 하나님이 그리스도 예수 안에서 영광 가운데 그 풍성한 대로 너희 모든 쓸 것을 채우시리라.","And my God will meet all your needs according to His glorious riches in Christ Jesus.","และ\u200bพระ\u200bเจ้า\u200bของ\u200bข้าพ\u200cเจ้า\u200bจะ\u200bประ\u200bทาน\u200bทุก\u200bสิ่ง\u200bที่\u200bจำ\u200bเป็น\u200bแก่\u200bพวก\u200bท่าน\u200bจาก\u200bทรัพย์\u200bอัน\u200bรุ่ง\u200bโรจน์\u200bของ\u200bพระ\u200dองค์\u200bใน\u200bพระ\u200dเยซู\u200bคริสต์"],
+["NTMS-C","C-11","His Help in Temptation / การช่วยเหลือจากสิ่งยั่วยวนใจ","Hebrews 2:18","ฮีบรู 2:18","자기가 시험을 받아 고난을 당하셨은즉 시험받는 자들을 능히 도우시느니라.","Because He Himself suffered when He was tempted, He is able to help those who are being tempted.","เพราะ\u200bพระ\u200bองค์\u200bเอง\u200bได้\u200bทรง\u200bทน\u200bทุกข์\u200bและ\u200bถูก\u200bทด\u200bลอง พระ\u200dองค์\u200bจึง\u200bทรง\u200bสามารถ\u200bช่วย\u200bผู้\u200bที่\u200bถูก\u200bทด\u200bลอง\u200bได้"],
+["NTMS-C","C-12","His Help in Temptation / การช่วยเหลือจากสิ่งยั่วยวนใจ","Psalm 119:9,11","สดุดี 119:9,11","청년이 무엇으로 그 행실을 깨끗케 하리이까. 주의 말씀을 따라 삼갈 것이니이다. 내가 주께 범죄치 아니하려 하여 주의 말씀을 내 마음에 두었나이다.","How can a young man keep his way pure? By living according to Your word. I have hidden Your word in my heart that I might not sin against You.","คน\u200bหนุ่ม\u200bจะ\u200bรักษา\u200bวิถี\u200bทาง\u200bของ\u200bตน\u200bให้\u200bบริ\u200cสุทธิ์\u200bได้\u200bอย่าง\u200bไร? ก็\u200bโดย\u200bปฏิ\u200bบัติ\u200bตาม\u200bพระ\u200bวจนะ\u200bของ\u200bพระ\u200dองค์ ข้า\u200bพระ\u200bองค์\u200bได้\u200bเก็บ\u200bรักษา\u200bพระ\u200bดำรัส\u200bของ\u200bพระ\u200dองค์\u200bไว้\u200bใน\u200bใจ เพื่อ\u200bข้า\u200bพระ\u200bองค์\u200bจะ\u200bไม่\u200bทำ\u200bบาป\u200bต่อ\u200bพระ\u200dองค์"],
+["NTMS-D","D-1","Put Christ First / จงวางพระคริสต์ไว้เป็นที่หนึ่งก่อน","Matthew 6:33","มัทธิว 6:33","너희는 먼저 그의 나라와 그의 의를 구하라. 그리하면 이 모든 것을 너희에게 더하시리라.","But seek first His kingdom and His righteousness, and all these things will be given to you as well.","แต่\u200bพวก\u200bท่าน\u200bจง\u200bแสวง\u200bหา\u200bแผ่น\u200bดิน\u200bของ\u200bพระ\u200dเจ้า และ\u200bความ\u200bชอบ\u200bธรรม\u200bของ\u200bพระ\u200dองค์\u200bก่อน แล้ว\u200bพระ\u200bองค์\u200bจะ\u200bทรง\u200bเพิ่ม\u200bเติม\u200bสิ่ง\u200bทั้ง\u200bปวง\u200bนี้\u200bให้"],
+["NTMS-D","D-2","Put Christ First / จงวางพระคริสต์ไว้เป็นที่หนึ่งก่อน","Luke 9:23","ลูกา 9:23","또 무리에게 이르시되, 아무든지 나를 따라 오려거든 자기를 부인하고 날마다 제 십자가를 지고 나를 좇을 것이니라.","Then He said to them all: If anyone would come after Me, he must deny himself and take up his cross daily and follow Me.","พระ\u200bองค์\u200bจึง\u200bตรัส\u200bกับ\u200bพวก\u200bเขา\u200bทุก\u200bคน\u200bว่า “ถ้า\u200bใคร\u200bต้อง\u200bการ\u200bจะ\u200bมา\u200bติด\u200bตาม\u200bเรา ให้\u200bคน\u200bนั้น\u200bปฏิ\u200cเสธ\u200bตน\u200bเอง รับ\u200bกาง\u200bเขน\u200bของ\u200bตน\u200bแบก\u200bทุก\u200bวัน\u200bและ\u200bตาม\u200bเรา\u200bมา"],
+["NTMS-D","D-3","Separate from the World / จงแยกจากโลก","1 John 2:15-16","1 ยอห์น 2:15-16","이 세상이나 세상에 있는 것들을 사랑치 말라. 누구든지 세상을 사랑하면 아버지의 사랑이 그 속에 있지 아니하니, 이는 세상에 있는 모든 것이 육신의 정욕과 안목의 정욕과 이생의 자랑이니, 다 아버지께로 좇아 온 것이 아니요, 세상으로 좇아 온 것이라.","Do not love the world or anything in the world. If anyone loves the world, the love of the Father is not in him. For everything in the world- the cravings of sinful man, the lust of his eyes and the boasting of what he has and does- comes not from the Father but from the world.","อย่า\u200bรัก\u200bโลก\u200bหรือ\u200bสิ่ง\u200bของ\u200bใน\u200bโลก ถ้า\u200bใคร\u200bรัก\u200bโลก ความ\u200bรัก\u200bของ\u200bพระ\u200dบิดา\u200bไม่\u200bได้\u200bอยู่\u200bใน\u200bผู้\u200bนั้น เพราะ\u200bว่า\u200bทุก\u200bสิ่ง\u200bที่\u200bอยู่\u200bใน\u200bโลก คือ\u200bตัณ\u200bหา\u200bของ\u200bเนื้อ\u200bหนัง\u200bและ\u200bตัณ\u200bหา\u200bของ\u200bตา และ\u200bความ\u200bทะ\u200cนง\u200bใน\u200bลาภ\u200bยศ\u200bไม่\u200bได้\u200bมา\u200bจาก\u200bพระ\u200dบิดา แต่\u200bมา\u200bจาก\u200bโลก"],
+["NTMS-D","D-4","Separate from the World / จงแยกจากโลก","Romans 12:2","โรม 12:2","너희는 이 세대를 본받지 말고 오직 마음을 새롭게 함으로 변화를 받아 하나님의 선하시고 기뻐하시고 온전하신 뜻이 무엇인지 분별하도록 하라.","Do not conform any longer to the pattern of this world but be transformed by the renewing of your mind. Then you will be able to test and approve what God's will is- His good, pleasing and perfect will.","อย่า\u200bลอก\u200bเลียน\u200bแบบ\u200bอย่าง\u200bคน\u200bใน\u200bยุค\u200bนี้ แต่\u200bจง\u200bรับ\u200bการ\u200bเปลี่ยน\u200bแปลง\u200bจิต\u200bใจ แล้ว\u200bอุป\u200cนิสัย\u200bของ\u200bท่าน\u200bจึง\u200bจะ\u200bเปลี่ยน\u200bใหม่ เพื่อ\u200bท่าน\u200bจะ\u200bได้\u200bทราบ\u200bพระ\u200bประ\u200cสงค์\u200bของ\u200bพระ\u200dเจ้า จะ\u200bได้\u200bรู้\u200bว่า\u200bอะไร\u200bดี อะไร\u200bเป็น\u200bที่\u200bชอบ\u200bพระ\u200dทัย และ\u200bอะไร\u200bดี\u200bยอด\u200bเยี่ยม"],
+["NTMS-D","D-5","Be Steadfast / จงตั้งมั่นอยู่","1 Corinthians 15:58","1 โครินธ์ 15:58","그러므로 내 사랑하는 형제들아, 견고하며 흔들리지 말며 항상 주의 일에 더욱 힘쓰는 자들이 되라. 이는 너희 수고가 주 안에서 헛되지 않은 줄을 앎이니라.","Therefore, my dear brothers, stand firm. Let nothing move you. Always give yourselves fully to the work of the Lord, because you know that your labor in the Lord is not in vain.","ฉะนั้น\u200bพี่\u200bน้อง\u200bที่\u200bรัก\u200bของ\u200bข้าพ\u200cเจ้า จง\u200bมั่น\u200bคง\u200bอยู่ อย่า\u200bหวั่น\u200bไหว จง\u200bทำ\u200bงาน\u200bของ\u200bองค์\u200bพระ\u200bผู้\u200bเป็น\u200bเจ้า\u200bให้\u200bบริ\u200cบูรณ์\u200bทุก\u200bเวลา ท่าน\u200bทั้ง\u200bหลาย\u200bพึง\u200bรู้\u200bว่า ใน\u200bองค์\u200bพระ\u200bผู้\u200bเป็น\u200bเจ้า การ\u200bตราก\u200bตรำ\u200bของ\u200bท่าน\u200bจะ\u200bไม่\u200bไร้\u200bประ\u200cโยชน์"],
+["NTMS-D","D-6","Be Steadfast / จงตั้งมั่นอยู่","Hebrews 12:3","ฮีบรู 12:3","너희가 피곤하여 낙심치 않기 위하여 죄인들의 이같이 자기에게 거역한 일을 참으신 자를 생각하라.","Consider Him who endured such opposition from sinful men, so that you will not grow weary and lose heart.","ท่าน\u200bทั้ง\u200bหลาย\u200bจง\u200bคิด\u200bถึง\u200bพระ\u200bองค์\u200bผู้\u200bทรง\u200bยอม\u200bทน\u200bต่อ\u200bการ\u200bคัด\u200bค้าน\u200bของ\u200bคน\u200bบาป เพื่อ\u200bท่าน\u200bจะ\u200bไม่\u200bอ่อน\u200bล้า\u200bและ\u200bไม่\u200bท้อ\u200dใจ"],
+["NTMS-D","D-7","Serve Others / จงรับใช้คนอื่น","Mark 10:45","มาระโก 10:45","인자의 온 것은 섬김을 받으려 함이 아니라 도리어 섬기려 하고 자기 목숨을 많은 사람의 대속물로 주려 함이니라.","For even the Son of Man did not come to be served, but to serve, and to give His life as a ransom for many.","เพราะ\u200bว่า\u200bบุตร\u200bมนุษย์\u200bไม่\u200bได้\u200bมา\u200bเพื่อ\u200bรับ\u200bการ\u200bปรน\u200bนิ\u200bบัติ แต่\u200bมา\u200bเพื่อ\u200bจะ\u200bปรน\u200bนิ\u200bบัติ\u200bคน\u200bอื่น และ\u200bให้\u200bชีวิต\u200bของ\u200bท่าน\u200bเป็น\u200bค่า\u200bไถ่\u200bคน\u200bจำ\u200bนวน\u200bมาก”"],
+["NTMS-D","D-8","Serve Others / จงรับใช้คนอื่น","2 Corinthians 4:5","2 โครินธ์ 4:5","우리가 우리를 전파하는 것이 아니라 오직 그리스도 예수의 주 되신 것과 또 예수를 위하여 우리가 너희의 종 된 것을 전파함이라.","For we do not preach ourselves, but Jesus Christ as Lord, and ourselves as your servants for Jesus' sake.","เพราะ\u200bว่า\u200bเรา\u200bไม่\u200bได้\u200bประ\u200cกาศ\u200bตัว\u200bเอง แต่\u200bประ\u200bกาศ\u200bว่า\u200bพระ\u200bเยซู\u200bคริสต์\u200bทรง\u200bเป็น\u200bองค์\u200bพระ\u200dผู้\u200bเป็น\u200bเจ้า และ\u200bประ\u200bกาศ\u200bว่า\u200bตัว\u200bเรา\u200bเอง\u200bเป็น\u200bทาส\u200bของ\u200bท่าน\u200bทั้ง\u200bหลาย\u200bเพราะ\u200bเห็น\u200bแก่\u200bพระ\u200dเยซู"],
+["NTMS-D","D-9","Give Generously / จงถวายด้วยเต็มใจ","Proverbs 3:9-10","สุภาษิต 3:9-10","네 재물과 네 소산물의 처음 익은 열매로 여호와를 공경하라. 그리하면 네 창고가 가득히 차고 네 즙틀에 새 포도즙이 넘치리라.","Honor the Lord with your wealth, with the firstfruits of all your crops; then your barns will be filled to overflowing, and your vats will brim over with new wine.","จง\u200bถวาย\u200bพระ\u200bเกียรติ\u200bแด่\u200bพระ\u200bยาห์\u200bเวห์\u200bด้วย\u200bทรัพย์\u200bสิน\u200bของ\u200bเจ้า และ\u200bด้วย\u200bผล\u200bแรก\u200bแห่ง\u200bผลิต\u200bผล\u200bทุก\u200bอย่าง\u200bของ\u200bเจ้า แล้ว\u200bยุ้ง\u200bของ\u200bเจ้า\u200bจะ\u200bเต็ม\u200bบริ\u200cบูรณ์ และ\u200bบ่อ\u200bเก็บ\u200bของ\u200bเจ้า\u200bจะ\u200bล้น\u200bด้วย\u200bเหล้า\u200bองุ่น\u200bหมัก\u200bใหม่"],
+["NTMS-D","D-10","Give Generously / จงถวายด้วยเต็มใจ","2 Corinthians 9:6-7","2 โครินธ์ 9:6-7","이것이 곧 적게 심는 자는 적게 거두고 많이 심는 자는 많이 거둔다 말이로다. 각각 그 마음에 정한대로 할 것이요, 인색함으로나 억지로 하지 말지니, 하나님은 즐겨 내는 자를 사랑하시느니라.","Remember this: Whoever sows sparingly will also reap sparingly, and whoever sows generously will also reap generously. Each man should give what he has decided in his heart to give, not reluctantly or under compulsion, for God loves a cheerful giver.","นี่\u200bแหละ\u200bคน\u200bที่\u200bหว่าน\u200bเพียง\u200bเล็ก\u200dน้อย\u200bก็\u200bจะ\u200bเก็บ\u200bเกี่ยว\u200bได้\u200bเพียง\u200bเล็ก\u200dน้อย คน\u200bที่\u200bหว่าน\u200bมาก\u200bก็\u200bจะ\u200bเก็บ\u200bเกี่ยว\u200bได้\u200bมาก แต่\u200bละ\u200bคน\u200bจง\u200bให้\u200bตาม\u200bที่\u200bเขา\u200bคิด\u200bหมาย\u200bไว้\u200bใน\u200bใจ ไม่\u200bใช่\u200bให้\u200bด้วย\u200bความ\u200bเสีย\u200dดาย ไม่\u200bใช่\u200bให้\u200bด้วย\u200bความ\u200bจำ\u200bใจ เพราะ\u200bว่า\u200bพระ\u200bเจ้า\u200bทรง\u200bรัก\u200bคน\u200bที่\u200bให้\u200bด้วย\u200bใจ\u200bยินดี"],
+["NTMS-D","D-11","Develop World Vision / จงพฒนานิมิตรโลก","Acts 1:8","กิจการของอัครทูต 1:8","오직 성령이 너희에게 임하시면 너희가 권능을 받고 예루살렘과 온 유대와 사마리아와 땅끝까지 이르러 내 증인이 되리라 하시니라.","But you will receive power when the Holy Spirit comes on you; and you will be My witnesses in Jerusalem, and in all Judea and Samaria, and to the ends of the earth.","แต่\u200bพวก\u200bท่าน\u200bจะ\u200bได้\u200bรับ\u200bพระ\u200bราช\u200bทาน\u200bฤทธา\u200bนุ\u200bภาพ เมื่อ\u200bพระ\u200bวิญ\u200bญาณ\u200bบริ\u200cสุทธิ์\u200bเสด็จ\u200bมา\u200bเหนือ\u200bท่าน และ\u200bท่าน\u200bทั้ง\u200bหลาย\u200bจะ\u200bเป็น\u200bสักขี\u200bพยาน\u200bของ\u200bเรา\u200bใน\u200bกรุง\u200bเย\u200cรู\u200cซา\u200cเล็ม ทั่ว\u200bแคว้น\u200bยู\u200bเดีย ทั่ว\u200bแคว้น\u200bสะ\u200bมา\u200cเรีย และ\u200bจน\u200bถึง\u200bที่\u200bสุด\u200bปลาย\u200bแผ่น\u200bดิน\u200bโลก”"],
+["NTMS-D","D-12","Develop World Vision / จงพฒนานิมิตรโลก","Matthew 28:19-20","มัทธิว 28:19-20","그러므로 너희는 가서 모든 족속으로 제자를 삼아 아버지와 아들과 성령의 이름으로 세례를 주고 내가 너희에게 분부한 모든 것을 가르쳐 지키게 하라. 볼지어다, 내가 세상 끝날까지 너희와 항상 함께 있으리라 하시니라.","Therefore, go and make disciples of all nations, baptizing them in the name of the Father and of the Son and of the Holy Spirit, and teaching them to obey everything I have commanded you. And surely, I am with you always, to the very end of the age.","เพราะ\u200bฉะนั้น ท่าน\u200bทั้ง\u200bหลาย\u200bจง\u200bออก\u200bไป\u200bและ\u200bนำ\u200bชน\u200bทุก\u200bชาติ\u200bมา\u200bเป็น\u200bสาวก\u200bของ\u200bเรา จง\u200bบัพ\u200bติศ\u200bมา\u200bพวก\u200bเขา\u200bใน\u200bพระ\u200bนาม\u200bของ\u200bพระ\u200dบิดา พระ\u200bบุตร และ พระ\u200bวิญ\u200bญาณ\u200bบริ\u200cสุทธิ์ และ\u200bสอน\u200bพวก\u200bเขา\u200bให้\u200bถือ\u200bรักษา\u200bสิ่ง\u200bสาร\u200bพัด\u200bที่\u200bเรา\u200bสั่ง\u200bพวก\u200bท่าน\u200bไว้ และ\u200bนี่\u200bแน่ะ เรา\u200bจะ\u200bอยู่\u200bกับ\u200bท่าน\u200bทั้ง\u200bหลาย\u200bเสมอ\u200bไป จน\u200bกว่า\u200bจะ\u200bสิ้น\u200bยุค”"],
+["NTMS-E","E-1","Love / ความรัก","John 13:34-35","ยอห์น 13:34-35","새 계명을 너희에게 주노니 서로 사랑하라 내가 너희를 사랑한 것같이 너희도 서로 사랑하라 너희가 서로 사랑하면 이로써 모든 사람이 너희가 내 제자인 줄 알리라","A new command I give you: Love one another. As I have loved you, so you must love one another. By this all men will know that you are My disciples if you love one another.","เรา\u200bให้\u200bบัญญัติ\u200bใหม่\u200bไว้\u200bกับ\u200bพวก\u200bท่าน คือ\u200bให้\u200bรัก\u200bซึ่ง\u200bกัน\u200bและ\u200bกัน เรา\u200bรัก\u200bพวก\u200bท่าน\u200bมา\u200bแล้ว\u200bอย่าง\u200dไร ท่าน\u200bก็\u200bจง\u200bรัก\u200bกัน\u200bและ\u200bกัน\u200bด้วย\u200bอย่าง\u200bนั้น ถ้า\u200bท่าน\u200bรัก\u200bกัน\u200bและ\u200bกัน ดัง\u200bนี้\u200bแหละ\u200bทุก\u200bคน\u200bก็\u200bจะ\u200bรู้\u200bว่า\u200bท่าน\u200bเป็น\u200bสาวก\u200bของ\u200bเรา”"],
+["NTMS-E","E-2","Love / ความรัก","1 John 3:18","1 ยอห์น 3:18","자녀들아 우리가 말과 혀로만 사랑하지 말고 오직 행함과 진실함으로 하자.","Dear children, let us not love with words or tongue but with actions and in truth.","ลูก\u200bทั้ง\u200bหลาย\u200bเอ๋ย อย่า\u200bให้\u200bเรา\u200bรัก\u200bกัน\u200bด้วย\u200bคำ\u200dพูด\u200bและ\u200bด้วย\u200bปาก\u200bเท่า\u200bนั้น แต่\u200bจง\u200bรัก\u200bกัน\u200bด้วย\u200bการ\u200bกระ\u200bทำ\u200bและ\u200bด้วย\u200bความ\u200bจริง"],
+["NTMS-E","E-3","Humility / ความถ่อมตัว","Philippians 2:3-4","ฟิลิปปี 2:3-4","아무 일에든지 다툼이나 허영으로 하지 말고 오직 겸손한 마음으로 각각 자기보다 남을 낫게 여기고, 각각 자기 일을 돌아볼 뿐더러 또한 각각 다른 사람들의 일을 돌아보아 나의 기쁨을 충만케 하라","Do nothing out of selfish ambition or vain conceit, but in humility consider others better than yourselves. Each of you should look not only to your own interests, but also to the interests of others.","อย่า\u200bทำ\u200bสิ่ง\u200bใด\u200bด้วย\u200bการ\u200bชิง\u200bดี\u200bหรือ\u200bถือ\u200bดี แต่\u200bจง\u200bถือ\u200bว่า\u200bคน\u200bอื่น\u200bดี\u200bกว่า\u200bตัว\u200bด้วย\u200bใจ\u200bถ่อม อย่า\u200bให้\u200bต่าง\u200bคน\u200bต่าง\u200bเห็น\u200bแก่\u200bประ\u200cโยชน์\u200bของ\u200bตน\u200dเอง แต่\u200bจง\u200bเห็น\u200bแก่\u200bประ\u200cโยชน์\u200bของ\u200bคน\u200bอื่นๆด้วย"],
+["NTMS-E","E-4","Humility / ความถ่อมตัว","1 Peter 5:5-6","1 เปโตร 5:5-6","젊은 자들아, 이와 같이 장로들에게 순복하고 다 서로 겸손으로 허리를 동이라. 하나님이 교만한 자를 대적하시되 겸손한 자들에게는 은혜를 주시느니라. 그러므로 하나님의 능하신 손 아래서 겸손하라 때가 되면 너희를 높이시리라.","Young men, in the same way be submissive to those who are older. All of you, clothe yourselves with humility toward one another, because, God opposes the proud but gives grace to the humble. Humble yourselves, therefore, under God's mighty hand, that He may lift you up in due time.","ใน\u200bทำ\u200bนอง\u200bเดียว\u200bกัน พวก\u200bท่าน\u200bที่\u200bอ่อน\u200dอาวุโส ก็\u200bจง\u200bยอม\u200bเชื่อ\u200bฟัง\u200bพวก\u200bผู้\u200bอาวุโส ท่าน\u200bทุก\u200bคน\u200bจง\u200bสวม\u200bความ\u200bถ่อม\u200bตัว\u200bใน\u200bการ\u200bปฏิ\u200bบัติ\u200bต่อ\u200bกัน\u200bและ\u200bกัน เพราะ พระ\u200dเจ้า\u200bทรง\u200bต่อ\u200bสู้\u200bคน\u200bที่\u200bหยิ่ง\u200dจอง\u200cหอง แต่\u200bประ\u200cทาน\u200bพระ\u200dคุณ\u200bแก่\u200bคน\u200bที่\u200bถ่อม\u200bใจ เพราะ\u200bฉะนั้น พวก\u200bท่าน\u200bจง\u200bถ่อม\u200bตัว\u200bลง\u200bภาย\u200bใต้\u200bพระ\u200bหัตถ์\u200bอัน\u200bทรง\u200bฤทธิ์\u200bของ\u200bพระ\u200dเจ้า เพื่อ\u200bว่า\u200bพระ\u200dองค์\u200bจะ\u200bทรง\u200bยก\u200bพวก\u200bท่าน\u200bขึ้น\u200bเมื่อ\u200bถึง\u200bเวลา\u200bอัน\u200cควร"],
+["NTMS-E","E-5","Purity / ความบริสุทธ์","Ephesians 5:3","เอเฟซัส 5:3","음행과 온갖 더러운 것과 탐욕은 너희 중에서 그 이름이라도 부르지 말라. 이는 성도의 마땅한 바니라.","But among you there must not be even a hint of sexual immorality, or of any kind of impurity, or of greed, because these are improper for God's holy people.","แต่\u200bการ\u200bล่วง\u200bประ\u200cเวณี การ\u200bโส\u200bโครก\u200bทุก\u200bอย่าง\u200bและ\u200bการ\u200bละ\u200bโมบ\u200bนั้น แม้\u200bแต่\u200bจะ\u200bเอ่ย\u200bถึง\u200bใน\u200bท่าม\u200bกลาง\u200bพวก\u200bท่าน\u200bก็\u200bอย่า\u200bเลย จะ\u200bได้\u200bสม\u200bกับ\u200bที่\u200bเป็น\u200bพวก\u200bธรร\u200cมิก\u200cชน"],
+["NTMS-E","E-6","Purity / ความบริสุทธ์","1 Peter 2:11","1 เปโตร 2:11","사랑하는 자들아, 나그네와 행인같은 너희를 권하노니 영혼을 거스려 싸우는 육체의 정욕을 제어하라.","Dear friends, I urge you, as aliens and strangers in the world, to abstain from sinful desires, which war against your soul.","ท่าน\u200bที่\u200bรัก\u200bทั้ง\u200bหลาย ข้าพ\u200bเจ้า\u200bขอ\u200bร้อง\u200bพวก\u200bท่าน ผู้\u200bเป็น\u200bคน\u200bแปลก\u200bถิ่น\u200bและ\u200bคน\u200bต่าง\u200bด้าว ให้\u200bเว้น\u200bจาก\u200bตัณ\u200bหา\u200bของ\u200bเนื้อ\u200bหนัง ซึ่ง\u200bต่อ\u200bสู้\u200bกับ\u200bวิญ\u200cญาณ\u200dจิต"],
+["NTMS-E","E-7","Honesty / ความซื่อสัตย์","Leviticus 19:11","เลวีนิติ 19:11","너희는 도적질하지 말며, 속이지 말며, 서로 거짓말하지 말며.","Do not steal. Do not lie. Do not deceive one another.","ห้าม\u200bลัก\u200bทรัพย์ ห้าม\u200bโกง ห้าม\u200bมุสา\u200bต่อ\u200bกัน"],
+["NTMS-E","E-8","Honesty / ความซื่อสัตย์","Acts 24:16","กิจการของอัครทูต24:16","이것을 인하여 나도 하나님과 사람을 대하여 항상 양심에 거리낌이 없기를 힘쓰노라.","So I strive always to keep my conscience clear before God and man.","เพราะ\u200bเหตุ\u200bนี้\u200bข้าพ\u200cเจ้า\u200bจึง\u200bอุตส่าห์\u200bประ\u200bพฤติ\u200bตาม\u200bมโน\u200bธรรม\u200bที่\u200bดี\u200bเสมอ ไม่\u200bให้\u200bผิด\u200bต่อ\u200bพระ\u200dเจ้า\u200bและ\u200bต่อ\u200bมนุษย์"],
+["NTMS-E","E-9","Faith / ความเชื่อ","Hebrews 11:6","ฮีบรู 11:6","믿음이 없이는 기쁘시게 못하나니, 하나님께 나아가는 자는 반드시 그가 계신 것과 또한 그가 자기를 찾는 자들에게 상 주시는 이심을 믿어야 할지니라.","And without faith it is impossible to please God, because anyone who comes to Him must believe that He exists and that He rewards those who earnestly seek Him.","แต่\u200bถ้า\u200bไม่\u200bมี\u200bความ\u200bเชื่อ\u200bแล้ว จะ\u200bไม่\u200bเป็น\u200bที่\u200bพอ\u200dพระ\u200dทัย\u200bเลย เพราะ\u200bว่า\u200bผู้\u200bที่\u200bจะ\u200bมา\u200bเฝ้า\u200bพระ\u200dเจ้า\u200bนั้น ต้อง\u200bเชื่อ\u200bว่า\u200bพระ\u200dองค์\u200bทรง\u200bดำรง\u200bพระ\u200dชนม์\u200bอยู่ และ\u200bพระ\u200dองค์\u200bทรง\u200bเป็น\u200bผู้\u200bประ\u200cทาน\u200bบำ\u200cเหน็จ\u200bแก่\u200bคน\u200bเหล่า\u200dนั้น\u200bที่\u200bแสวง\u200bหา\u200bพระ\u200dองค์"],
+["NTMS-E","E-10","Faith / ความเชื่อ","Romans 4:20-21","โรม 4:20-21","믿음이 없어 하나님의 약속을 의심치 않고, 믿음에 견고하여져서 하나님께 영광을 돌리며, 약속하신 그것을 또한 능히 이루실 줄을 확신하였으니.","Yet he did not waver through unbelief regarding the promise of God, but was strengthened in his faith and gave glory to God, being fully persuaded that God had power to do what He had promised.","ท่าน\u200bไม่\u200bได้\u200bหวั่น\u200bไหว\u200bแคลง\u200dใจ\u200bใน\u200bพระ\u200dสัญญา\u200bของ\u200bพระ\u200dเจ้า แต่\u200bท่าน\u200bมี\u200bความ\u200bเชื่อ\u200bมั่น\u200bคง จึง\u200bถวาย\u200bเกียรติ\u200bแด่\u200bพระ\u200dเจ้า ท่าน\u200bเชื่อ\u200bมั่น\u200bว่า พระ\u200dเจ้า\u200bทรง\u200bสามารถ\u200bทำ\u200bสิ่ง\u200bที่\u200bทรง\u200bสัญญา\u200bได้"],
+["NTMS-E","E-11","Good Works / การกระทำดี","Galatians 6:9-10","กาลาเทีย 6:9-10","우리가 선을 행하되 낙심하지 말지니 피곤하지 아니하면 때가 이르매 거두리라. 그러므로 우리는 기회 있는대로 모든 이에게 착한 일을 하되 더욱 믿음의 가정들에게 할지니라.","Let us not become weary in doing good, for at the proper time we will reap a harvest if we do not give up. Therefore, as we have opportunity, let us do good to all people, especially to those who belong to the family of believers.","อย่า\u200bให้\u200bเรา\u200bเมื่อย\u200dล้า\u200bใน\u200bการ\u200bทำ\u200bดี เพราะ\u200bว่า\u200bถ้า\u200bเรา\u200bไม่\u200bท้อ\u200dใจ\u200bแล้ว เรา\u200bก็\u200bจะ\u200bเก็บ\u200bเกี่ยว\u200bใน\u200bเวลา\u200bอัน\u200bสม\u200bควร เพราะ\u200bฉะนั้น\u200bเมื่อ\u200bเรา\u200bมี\u200bโอกาส ให้\u200bเรา\u200bทำ\u200bดี\u200bต่อ\u200bทุก\u200bคน และ\u200bเฉพาะ\u200bอย่าง\u200dยิ่ง ต่อ\u200bคน\u200bที่\u200bเป็น\u200bสมา\u200cชิก\u200bของ\u200bครอบ\u200dครัว\u200bแห่ง\u200bความ\u200bเชื่อ"],
+["NTMS-E","E-12","Good Works / การกระทำดี","Matthew 5:16","มัทธิว 5:16","이같이 너희 빛을 사람 앞에 비취게 하여 저희로 너희 착한 행실을 보고 하늘에 계신 너희 아버지께 영광을 돌리게 하라.","In the same way, let your light shine before men, that they may see your good deeds and praise your Father in heaven.","ทำ\u200bนอง\u200bเดียว\u200bกัน\u200bพวก\u200bท่าน\u200bจง\u200bส่อง\u200bสว่าง\u200bแก่\u200bคน\u200bทั้ง\u200bปวงเพื่อ\u200bว่า เมื่อ\u200bเขา\u200bทั้ง\u200bหลาย\u200bได้\u200bเห็น\u200bความ\u200bดี\u200bที่\u200bท่าน\u200bทำ พวก\u200bเขา\u200bจะ\u200bได้\u200bสรร\u200cเสริญ\u200bพระ\u200dบิดา\u200bของ\u200bท่าน\u200bผู้\u200bสถิต\u200bใน\u200bสวรรค์"]
+].map(a=>{
+  const id=a[1],parts=String(a[2]||"").split("/").map(s=>s.trim());
+  const enTitle=parts[0]||"",thTitle=parts[1]||enTitle,koTitle=KO_TITLES[id]||enTitle;
+  return {g:a[0],id,titles:{en:enTitle,th:thTitle,ko:koTitle},re:a[3],rt:a[4],rk:toKoRef(a[3]),ko:a[5],en:a[6],th:a[7]};
+});
+
+function refOf(v,l){return l==="th"?v.rt:(l==="ko"?(v.rk||v.re):v.re);}
+function titleOf(v,l){return (v.titles&&v.titles[l])||v.titles.en||"";}
+function langLabel(l){return l==="th"?"ไทย":(l==="ko"?"한국어":"English");}
+
+const LEGACY_STORE="mem_stats_v1",STORE_PREFIX="mem_stats_",CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+function storeKey(l=lang){return `${STORE_PREFIX}${l}_v1`;}
+function migrateLegacyStatsOnce(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(LEGACY_STORE)||"null");
+    if(!raw||typeof raw!=="object"||Array.isArray(raw))return;
+    const buckets={en:{},th:{},ko:{}};
+    for(const [k,val] of Object.entries(raw)){
+      const clean=sanitizeEntry(val);if(!clean)continue;
+      const parts=String(k).split("|");
+      const l=parts.length>1&&buckets[parts[1]]?parts[1]:"en";
+      const vid=parts[0];
+      buckets[l][vid]=clean;
+    }
+    ["en","th","ko"].forEach(l=>{
+      const key=storeKey(l);
+      if(!localStorage.getItem(key)&&Object.keys(buckets[l]).length){
+        localStorage.setItem(key,JSON.stringify(buckets[l]));
+      }
+    });
+    localStorage.removeItem(LEGACY_STORE);
+  }catch{}
+}
+migrateLegacyStatsOnce();
+
+let lang="en",stats=loadStats(lang),mode="initial",queue=[],qIdx=0,toks=[],done=[],hinted=[],missed=[],cur=0;
+let selectedGroups=new Set(["BWC","GWC","NTMS-A","NTMS-B","NTMS-C","NTMS-D","NTMS-E"]);
+let sessionLog={},sessionStart=Date.now(),lastLimit="10",selectedNoteId=null,soundEnabled=true,audioCtx=null,lastCelebGrand=false;
+let celebTimer=null,celebDeadline=0,celebRemaining=0,celebDuration=1700,autoAdvanceAfterCeleb=false;
+let availableVoices=[],speakingIndex=-1,shadowTimer=null,shadowActive=false,shadowRunId=0;
+const $=id=>document.getElementById(id),scopeBox=$("scopeBox"),vs=$("vs"),rm=$("rm"),rt=$("rt"),box=$("box"),inp=$("inp"),msg=$("msg"),cnt=$("cnt"),curStat=$("curStat"),rankWrap=$("rankWrap"),jsonFile=$("jsonFile"),quizSize=$("quizSize"),modeSel=$("modeSel"),wordNote=$("wordNote"),celebOverlay=$("celebOverlay"),celebBar=$("celebBar"),voiceSel=$("voiceSel"),speechRate=$("speechRate"),ttsStatus=$("ttsStatus"),shadowReps=$("shadowReps"),shadowGap=$("shadowGap");
+
+function T(){return I18N[lang]||I18N.en;}
+function localeTag(l=lang){return l==="th"?"th-TH":(l==="ko"?"ko-KR":"en-US");}
+function clearShadowTimer(){if(shadowTimer){clearTimeout(shadowTimer);shadowTimer=null;}}
+function stopSpeech(keepShadow=false){
+  if(!keepShadow){shadowActive=false;shadowRunId++;clearShadowTimer();}
+  if("speechSynthesis" in window)window.speechSynthesis.cancel();
+  speakingIndex=-1;
+  box.querySelectorAll(".t.speaking").forEach(el=>el.classList.remove("speaking"));
+  if(!shadowActive)ttsStatus.textContent=T().ttsDone;
+}
+function populateVoices(){
+  if(!("speechSynthesis" in window)){voiceSel.innerHTML="";ttsStatus.textContent=T().ttsNoSupport;return;}
+  availableVoices=window.speechSynthesis.getVoices()||[];
+  const prefix=lang==="th"?"th":(lang==="ko"?"ko":"en");
+  const matched=availableVoices.filter(v=>String(v.lang||"").toLowerCase().startsWith(prefix));
+  const list=matched.length?matched:availableVoices;
+  const prev=voiceSel.value;
+  voiceSel.innerHTML=`<option value="">${T().ttsAutoVoice}</option>`+list.map(v=>`<option value="${v.voiceURI}">${v.name} (${v.lang})</option>`).join("");
+  if(prev&&[...voiceSel.options].some(o=>o.value===prev))voiceSel.value=prev;
+}
+function speakText(text,wordIdx=-1,statusText="",onComplete=null){
+  if(!("speechSynthesis" in window)){ttsStatus.textContent=T().ttsNoSupport;return;}
+  const clean=String(text||"").replace(/[\u200b-\u200d]/g,"").trim();
+  if(!clean)return;
+  stopSpeech(Boolean(onComplete));
+  const u=new SpeechSynthesisUtterance(clean);
+  u.lang=localeTag(lang);
+  u.rate=Number(speechRate.value)||1;
+  const chosen=availableVoices.find(v=>v.voiceURI===voiceSel.value)||availableVoices.find(v=>String(v.lang||"").toLowerCase().startsWith(lang));
+  if(chosen)u.voice=chosen;
+  speakingIndex=wordIdx;
+  if(wordIdx>=0&&box.children[wordIdx])box.children[wordIdx].classList.add("speaking");
+  ttsStatus.textContent=statusText||clean;
+  let finished=false;
+  const doneCb=()=>{if(finished)return;finished=true;if(onComplete)onComplete();else stopSpeech();};
+  u.onend=doneCb;
+  u.onerror=doneCb;
+  window.speechSynthesis.speak(u);
+}
+function startShadowLoop(){
+  const v=queue[qIdx];if(!v)return;
+  const reps=Math.max(1,Number(shadowReps.value)||3);
+  const gapSec=Math.max(1,Number(shadowGap.value)||3);
+  stopSpeech(false);
+  shadowActive=true;
+  const runId=++shadowRunId;
+  const playRep=idx=>{
+    if(!shadowActive||runId!==shadowRunId||!queue[qIdx])return;
+    const t=T();
+    speakText(queue[qIdx][lang],-1,t.shadowSpeaking(idx,reps),()=>{
+      if(!shadowActive||runId!==shadowRunId)return;
+      speakingIndex=-1;
+      box.querySelectorAll(".t.speaking").forEach(el=>el.classList.remove("speaking"));
+      if(idx>=reps){shadowActive=false;ttsStatus.textContent=t.shadowDone(reps);return;}
+      ttsStatus.textContent=t.shadowGap(idx,reps,gapSec);
+      shadowTimer=setTimeout(()=>playRep(idx+1),gapSec*1000);
+    });
+  };
+  playRep(1);
+}
+
+function applyUiLang(){
+  const t=T();
+  document.documentElement.lang=t.htmlLang;
+  document.title=t.docTitle;
+  $("appTitle").textContent=t.appTitle;
+  $("appSub").textContent=t.appSub;
+  $("soundToggle").textContent=soundEnabled?t.soundOn:t.soundOff;
+  $("testFanfare").textContent=t.fanfare;
+  $("selAll").textContent=t.all;
+  $("selWeak").textContent=t.weakOnly;
+  modeSel.options[0].textContent=t.modeInitial;
+  modeSel.options[1].textContent=t.modeFull;
+  quizSize.options[0].textContent=t.q5;
+  quizSize.options[1].textContent=t.q10;
+  quizSize.options[2].textContent=t.q20;
+  quizSize.options[3].textContent=t.qAll;
+  $("startShuffle").textContent=t.startMini;
+  $("prev").textContent=t.prev;$("next").textContent=t.next;$("hint").textContent=t.hint;$("rst").textContent=t.reset;$("all").textContent=t.reveal;
+  $("speakVerse").textContent=t.speakVerse;$("speakCur").textContent=t.speakCur;$("startShadow").textContent=t.startShadow;$("stopSpeech").textContent=t.stopSpeech;
+  [...shadowGap.options].forEach((o,idx)=>o.textContent=t.gapOpt(idx+1));
+  if(!ttsStatus.textContent)ttsStatus.textContent=t.ttsDone;
+  populateVoices();
+  $("nextVerseBtn").textContent=t.nextVerse;$("skip").textContent=t.skip;
+  $("summaryTitle").textContent=t.summaryTitle;$("retryMissed").textContent=t.retryMissed;$("restartMini").textContent=t.drawAgain;$("hideSummary").textContent=t.close;
+  $("rankTitle").textContent=t.rankTitle(langLabel(lang),storeKey(lang));$("rankSub").textContent=t.rankSub;
+  $("goWeak").textContent=t.goWeak;$("expJson").textContent=t.expJson;$("impJson").textContent=t.impJson;$("clrStat").textContent=t.clrStat;
+  $("celebReplaySound").textContent=t.replay;$("celebClose").textContent=t.closeNow;
+  inp.placeholder=mode==="full"?t.phFull:t.phInitial;
+  [...$("lt").children].forEach(b=>b.classList.toggle("on",b.dataset.l===lang));
+}
+
+function ensureAudio(){const Ctx=window.AudioContext||window.webkitAudioContext;if(!Ctx)return null;if(!audioCtx)audioCtx=new Ctx();if(audioCtx.state==="suspended")audioCtx.resume().catch(()=>{});return audioCtx;}
+function playClap(ctx,startTime,gainScale=1){
+  const dur=0.075,len=Math.floor(ctx.sampleRate*dur),buf=ctx.createBuffer(1,len,ctx.sampleRate),data=buf.getChannelData(0);
+  for(let i=0;i<len;i++)data[i]=(Math.random()*2-1)*Math.exp(-i/(len*0.32));
+  const src=ctx.createBufferSource();src.buffer=buf;
+  const hp=ctx.createBiquadFilter();hp.type="bandpass";hp.frequency.value=1650;hp.Q.value=0.9;
+  const g=ctx.createGain();g.gain.setValueAtTime(0.001,startTime);g.gain.exponentialRampToValueAtTime(0.32*gainScale,startTime+0.006);g.gain.exponentialRampToValueAtTime(0.001,startTime+dur);
+  src.connect(hp);hp.connect(g);hp.connect(ctx.destination);src.start(startTime);src.stop(startTime+dur);
+}
+function playFanfare(grand=false){
+  if(!soundEnabled)return;const ctx=ensureAudio();if(!ctx)return;const now=ctx.currentTime+0.02;
+  const clapOffsets=grand?[0,0.09,0.18,0.29,0.38,0.52,0.6,0.68,0.82,0.92]:[0,0.09,0.18,0.3,0.39];
+  clapOffsets.forEach((off,i)=>playClap(ctx,now+off,grand?(i===clapOffsets.length-1?1.25:0.95):0.9));
+  const notes=grand?[[523.25,0,0.16],[659.25,0.16,0.16],[783.99,0.32,0.18],[1046.5,0.52,0.55],[783.99,0.72,0.16],[1046.5,0.9,0.85]]:[[523.25,0,0.14],[659.25,0.14,0.14],[783.99,0.28,0.42]];
+  notes.forEach(([freq,off,dur])=>[1,1.5].forEach(mult=>{
+    const osc=ctx.createOscillator();osc.type=mult===1?"sawtooth":"triangle";osc.frequency.setValueAtTime(freq*mult,now+off);
+    const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=2600;
+    const g=ctx.createGain(),peak=mult===1?(grand?0.13:0.1):(grand?0.05:0.035);
+    g.gain.setValueAtTime(0.001,now+off);g.gain.exponentialRampToValueAtTime(peak,now+off+0.025);g.gain.exponentialRampToValueAtTime(0.001,now+off+dur);
+    osc.connect(lp);lp.connect(g);lp.connect(ctx.destination);osc.start(now+off);osc.stop(now+off+dur+0.02);
+  }));
+}
+function spawnSparks(){
+  const wrap=$("celebSparks"),icons=["🎉","🎊","✨","👏","🎺","💛","🌟","🥳"];wrap.innerHTML="";
+  for(let i=0;i<14;i++){const sp=document.createElement("span");sp.className="spark";sp.textContent=icons[i%icons.length];sp.style.left=`${8+Math.random()*84}%`;sp.style.top=`${38+Math.random()*46}%`;sp.style.animationDelay=`${(Math.random()*0.45).toFixed(2)}s`;wrap.appendChild(sp);}
+}
+function clearCelebTimer(){if(celebTimer){clearTimeout(celebTimer);celebTimer=null;}}
+function startCelebTimer(ms){clearCelebTimer();celebRemaining=ms;celebDeadline=Date.now()+ms;celebBar.style.animation="none";void celebBar.offsetWidth;celebBar.style.animation=`barShrink ${ms}ms linear forwards`;celebBar.style.animationPlayState="running";celebTimer=setTimeout(()=>closeCelebration(),ms);}
+function pauseCelebTimer(){if(!celebOverlay.classList.contains("show")||!celebTimer)return;clearCelebTimer();celebRemaining=Math.max(0,celebDeadline-Date.now());celebBar.style.animationPlayState="paused";}
+function resumeCelebTimer(){if(!celebOverlay.classList.contains("show")||celebRemaining<=0)return;celebDeadline=Date.now()+celebRemaining;celebBar.style.animationPlayState="running";celebTimer=setTimeout(()=>closeCelebration(),celebRemaining);}
+function closeCelebration(){
+  clearCelebTimer();celebRemaining=0;const shouldAdvance=autoAdvanceAfterCeleb;autoAdvanceAfterCeleb=false;
+  celebOverlay.classList.remove("show");
+  if(shouldAdvance&&qIdx<queue.length-1){qIdx++;loadVerse();return;}
+  if(document.activeElement!==inp)inp.focus();
+}
+function showCelebration(grand=false,subtitle="",autoAdvance=false){
+  stopSpeech(false);const t=T();lastCelebGrand=grand;autoAdvanceAfterCeleb=Boolean(autoAdvance);
+  const perfect=!missed.some(Boolean);
+  $("celebEmoji").textContent=grand?"🤩":(perfect?"🥳":"🙌");
+  $("celebTitle").textContent=grand?t.celebGrand:(perfect?t.celebPerf:t.celebDone);
+  $("celebSub").textContent=subtitle||(perfect?t.celebPerfSub:t.celebGrandSub(queue.length,100));
+  spawnSparks();celebOverlay.classList.add("show");celebDuration=grand?2600:1700;startCelebTimer(celebDuration);playFanfare(grand);
+}
+
+function sanitizeWordMap(raw){if(!raw||typeof raw!=="object"||Array.isArray(raw))return {};const out={};for(const [w,n] of Object.entries(raw)){const c=Math.max(0,Number(n)||0);if(c>0)out[w]=c;}return out;}
+function sanitizeEntry(raw){if(!raw||typeof raw!=="object")return null;const firstTotal=Math.max(0,Number(raw.firstTotal)||0);return {firstOk:Math.min(firstTotal,Math.max(0,Number(raw.firstOk)||0)),firstTotal,wrongWords:Math.max(0,Number(raw.wrongWords)||0),runs:Math.max(0,Number(raw.runs)||0),wordErr:sanitizeWordMap(raw.wordErr)};}
+function loadStats(l=lang){
+  try{
+    const raw=JSON.parse(localStorage.getItem(storeKey(l))||"{}");
+    if(!raw||typeof raw!=="object"||Array.isArray(raw))return {};
+    const out={};
+    for(const [k,v] of Object.entries(raw)){const clean=sanitizeEntry(v);if(clean)out[k.split("|")[0]]=clean;}
+    return out;
+  }catch{return {};}
+}
+function saveStats(l=lang){localStorage.setItem(storeKey(l),JSON.stringify(stats));}
+function getStat(v){return sanitizeEntry(stats[v.id])||{firstOk:0,firstTotal:0,wrongWords:0,runs:0,wordErr:{}};}
+function pct(s){return s.firstTotal?Math.round((s.firstOk/s.firstTotal)*100):null}
+function shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function exportJson(){
+  const payload={version:3,app:"scripture-memory",userLocale:lang,storageKey:storeKey(lang),exportedAt:new Date().toISOString(),stats};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json;charset=utf-8"});
+  const url=URL.createObjectURL(blob);const a=document.createElement("a");
+  a.href=url;a.download=`scripture-memory-${lang}-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  msg.textContent=T().exported(langLabel(lang));msg.className="msg ok";
+}
+function mergeWordErr(a,b){const out={...a};for(const [w,n] of Object.entries(b||{}))out[w]=(out[w]||0)+n;return out;}
+function mergeStats(incoming){
+  const merged={...stats};
+  for(const [k,val] of Object.entries(incoming)){
+    const id=k.split("|")[0],clean=sanitizeEntry(val);if(!clean)continue;
+    const curS=getStat({id});
+    merged[id]={firstOk:curS.firstOk+clean.firstOk,firstTotal:curS.firstTotal+clean.firstTotal,wrongWords:curS.wrongWords+clean.wrongWords,runs:curS.runs+clean.runs,wordErr:mergeWordErr(curS.wordErr,clean.wordErr)};
+  }
+  return merged;
+}
+function importJsonFile(file){
+  const t=T(),reader=new FileReader();
+  reader.onload=()=>{try{
+    const parsed=JSON.parse(String(reader.result||""));
+    const rawStats=parsed&&typeof parsed==="object"&&parsed.stats&&typeof parsed.stats==="object"?parsed.stats:parsed;
+    if(!rawStats||typeof rawStats!=="object"||Array.isArray(rawStats))throw new Error("bad");
+    const hasExisting=Object.keys(stats).length>0,modeMerge=hasExisting&&confirm(t.mergeConfirm(langLabel(lang)));
+    const nextStats={};
+    for(const [k,val] of Object.entries(rawStats)){const clean=sanitizeEntry(val);if(clean)nextStats[k.split("|")[0]]=clean;}
+    stats=modeMerge?mergeStats(nextStats):nextStats;
+    saveStats(lang);renderCurStat();renderRank();renderWordNote();
+    msg.textContent=t.imported(Object.keys(stats).length,langLabel(lang));msg.className="msg ok";
+  }catch{msg.textContent=t.badJson;msg.className="msg";}};
+  reader.readAsText(file,"utf-8");
+}
+function renderScope(){
+  const groups=[...new Set(V.map(v=>v.g))];
+  scopeBox.innerHTML=groups.map(g=>{const n=V.filter(v=>v.g===g).length,chk=selectedGroups.has(g)?"checked":"";return `<label class="chk"><input type="checkbox" data-g="${g}" ${chk}>${g} (${n})</label>`;}).join("");
+  scopeBox.querySelectorAll("input").forEach(cb=>{cb.onchange=()=>{if(cb.checked)selectedGroups.add(cb.dataset.g);else if(selectedGroups.size>1)selectedGroups.delete(cb.dataset.g);else{cb.checked=true;alert(T().minGroupAlert);}};});
+}
+function initSessionLog(list){sessionLog={};list.forEach(v=>{sessionLog[v.id]={v,firstOk:0,firstTotal:0,wrongWords:0,completed:false};});sessionStart=Date.now();}
+function buildQueue(customVerses=null,limitVal=null){
+  const pool=customVerses||shuffle(V.filter(v=>selectedGroups.has(v.g))),lim=limitVal??quizSize.value;lastLimit=lim;
+  const count=customVerses?pool.length:(lim==="all"?pool.length:Math.min(Number(lim)||10,pool.length));
+  queue=pool.slice(0,count);qIdx=0;initSessionLog(queue);$("summaryCard").style.display="none";syncSelect();loadVerse();
+}
+function syncSelect(){vs.innerHTML=queue.map((v,i)=>`<option value="${i}">#${i+1} · ${v.id} (${refOf(v,lang)})</option>`).join("");vs.value=qIdx;}
+function tokenize(s,l){return l==="th"?s.replace(/\u200c|\u200d/g,"").split(/[\s\u200b]+/).map(x=>x.trim()).filter(Boolean):s.trim().split(/\s+/).filter(Boolean);}
+function firstKey(tok,l){const clean=tok.replace(/^["'“”‘’(\[]+/,"");if(!clean)return tok[0];if(l==="en")return clean[0].toLowerCase();if(l==="ko"){const c=clean.charCodeAt(0);if(c>=0xAC00&&c<=0xD7A3)return CHO[Math.floor((c-0xAC00)/588)];return clean[0];}const m=clean.match(/[ก-ฮเแโใไ]/);return m?m[0]:clean[0];}
+function normFull(s,l){const out=s.replace(/[\u200b-\u200d]/g,"").replace(/[.,!?;:"'“”‘’()\[\]…]+$/g,"").replace(/^[“”‘'"(\[]+/g,"").trim();return l==="en"?out.toLowerCase():out;}
+function match(val,tok,l){
+  const v=val.trim();if(!v)return false;
+  if(mode==="full")return normFull(v,l)===normFull(tok,l);
+  const clean=tok.replace(/^["'“”‘’(\[]+/,"");
+  if(l==="en")return v[0].toLowerCase()===clean[0].toLowerCase();
+  if(l==="ko"){const k=firstKey(tok,"ko");if(v===k||v[0]===k||clean.startsWith(v))return true;const c=v.charCodeAt(0);return c>=0xAC00&&c<=0xD7A3&&CHO[Math.floor((c-0xAC00)/588)]===k;}
+  const c1=clean[0],m=clean.match(/[ก-ฮ]/),cons=m?m[0]:c1;return v.includes(c1)||v.includes(cons)||clean.startsWith(v);
+}
+function renderCurStat(){
+  const t=T(),v=queue[qIdx],s=getStat(v),p=pct(s),sessOk=done.filter((d,i)=>d&&!missed[i]).length,sessTot=done.filter(Boolean).length;
+  curStat.innerHTML=`<span class="badge">${t.queueBadge(qIdx+1,queue.length,v.g)}</span><span class="badge">${t.modeBadge(mode==="full")}</span>`+
+    `<span class="badge">${t.sessBadge(sessOk,sessTot)}</span>`+
+    `<span class="badge ${p===null?"":p<70?"bad":"good"}">${t.accBadge(p,s.firstOk,s.firstTotal)}</span>`+
+    `<span class="badge ${s.wrongWords?"bad":""}">${t.errBadge(s.wrongWords)}</span>`+
+    `<span class="badge">${t.storeBadge(storeKey(lang))}</span>`;
+}
+function loadVerse(){
+  stopSpeech(false);if(!queue.length)return;const v=queue[qIdx];vs.value=qIdx;rm.textContent=refOf(v,lang);rt.textContent=`(${v.id}) ${titleOf(v,lang)}`;
+  toks=tokenize(v[lang],lang);done=toks.map(()=>false);hinted=toks.map(()=>false);missed=toks.map(()=>false);cur=0;msg.textContent="";msg.className="msg";applyUiLang();draw();inp.value="";inp.focus();
+}
+function draw(){
+  box.innerHTML="";
+  toks.forEach((tk,i)=>{
+    const el=document.createElement("span");let cls="t"+(lang==="th"?" th":"");
+    if(done[i]){cls+=" d";el.textContent=tk;}else if(i===cur){cls+=" cur"+(hinted[i]?" hinted":"");el.textContent=hinted[i]?`${firstKey(tk,lang)}···`:"···";}else{cls+=hinted[i]?" hinted":"";el.textContent=hinted[i]?`${firstKey(tk,lang)}·`:"·".repeat(Math.min(4,Math.max(2,tk.length)));}
+    if(i===speakingIndex)cls+=" speaking";
+    el.className=cls;el.title=tk;
+    el.onclick=()=>{speakText(tk,i,T().ttsReadingWord(tk));};
+    box.appendChild(el);
+  });
+  cnt.textContent=`${done.filter(Boolean).length} / ${toks.length}`;renderCurStat();
+}
+function recordWord(isWrong){
+  const v=queue[qIdx],s=getStat(v),sl=sessionLog[v.id]||(sessionLog[v.id]={v,firstOk:0,firstTotal:0,wrongWords:0,completed:false}),wordLabel=toks[cur]||"";
+  if(!missed[cur]&&!isWrong){s.firstOk++;s.firstTotal++;sl.firstOk++;sl.firstTotal++;}
+  else if(!missed[cur]&&isWrong){s.firstTotal++;s.wrongWords++;sl.firstTotal++;sl.wrongWords++;missed[cur]=true;if(wordLabel)s.wordErr[wordLabel]=(s.wordErr[wordLabel]||0)+1;}
+  else if(isWrong){s.wrongWords++;sl.wrongWords++;if(wordLabel)s.wordErr[wordLabel]=(s.wordErr[wordLabel]||0)+1;}
+  stats[v.id]=s;saveStats(lang);if(isWrong&&selectedNoteId===v.id)renderWordNote();
+}
+function renderSummaryCard(){
+  const t=T(),entries=queue.map(v=>sessionLog[v.id]||{v,firstOk:0,firstTotal:0,wrongWords:0,completed:false});
+  const totOk=entries.reduce((a,x)=>a+x.firstOk,0),totAsk=entries.reduce((a,x)=>a+x.firstTotal,0),totErr=entries.reduce((a,x)=>a+x.wrongWords,0),doneCnt=entries.filter(x=>x.completed).length;
+  const acc=totAsk?Math.round(totOk/totAsk*100):0,sec=Math.max(1,Math.round((Date.now()-sessionStart)/1000)),timeStr=sec>=60?`${Math.floor(sec/60)}m ${sec%60}s`:`${sec}s`;
+  $("summaryKpi").innerHTML=`<div class="kpi"><div class="lbl">${t.kpiAcc}</div><div class="val">${acc}%</div></div><div class="kpi"><div class="lbl">${t.kpiDone}</div><div class="val">${doneCnt} / ${entries.length}</div></div><div class="kpi"><div class="lbl">${t.kpiErr}</div><div class="val">${totErr}</div></div><div class="kpi"><div class="lbl">${t.kpiTime}</div><div class="val">${timeStr}</div></div>`;
+  $("summaryTable").innerHTML=`<table><thead><tr><th>${t.colVerse}</th><th>${t.colFirst}</th><th>${t.colErr}</th><th>${t.colStatus}</th></tr></thead><tbody>`+entries.map(x=>{const p=x.firstTotal?Math.round(x.firstOk/x.firstTotal*100):0,cls=p<70?"low":p<90?"mid":"hi";return `<tr class="click" data-id="${x.v.id}"><td><strong>${x.v.id}</strong> · ${titleOf(x.v,lang)}</td><td class="acc ${cls}">${x.firstTotal?`${p}% (${x.firstOk}/${x.firstTotal})`:"-"}</td><td>${x.wrongWords}</td><td>${x.completed?t.done:t.inProg}</td></tr>`;}).join("")+`</tbody></table>`;
+  $("summaryTable").querySelectorAll("tr.click").forEach(tr=>tr.onclick=()=>jumpTo(tr.dataset.id));$("summaryCard").style.display="block";
+}
+function finishCheck(){
+  if(cur>=toks.length){
+    const t=T(),v=queue[qIdx],s=getStat(v);s.runs++;stats[v.id]=s;saveStats(lang);
+    if(sessionLog[v.id])sessionLog[v.id].completed=true;
+    const allDone=queue.every(x=>sessionLog[x.id]&&sessionLog[x.id].completed);
+    msg.textContent=allDone?t.allDoneMsg:t.autoNextMsg;msg.className="msg ok";renderRank();
+    if(allDone){renderSummaryCard();const entries=queue.map(x=>sessionLog[x.id]||{firstOk:0,firstTotal:0}),totOk=entries.reduce((a,x)=>a+x.firstOk,0),totAsk=entries.reduce((a,x)=>a+x.firstTotal,0);showCelebration(true,t.celebGrandSub(queue.length,totAsk?Math.round(totOk/totAsk*100):100),false);}
+    else{const hasNext=qIdx<queue.length-1;showCelebration(false,t.celebVerseSub(v.id,titleOf(v,lang),hasNext),hasNext);}
+  }
+}
+function checkInput(){
+  const t=T();
+  if(cur>=toks.length){if(qIdx<queue.length-1){qIdx++;loadVerse();}else renderSummaryCard();return;}
+  const val=inp.value;if(!val.trim())return;
+  if(match(val,toks[cur],lang)){recordWord(false);done[cur]=true;cur++;msg.textContent="";msg.className="msg";draw();finishCheck();}
+  else{recordWord(true);hinted[cur]=true;msg.textContent=mode==="full"?t.hintFull(firstKey(toks[cur],lang),normFull(toks[cur],lang).length):t.hintInit(firstKey(toks[cur],lang));msg.className="msg";draw();renderRank();}
+  inp.value="";
+}
+function getRanked(){return V.map(v=>({v,s:getStat(v)})).filter(x=>x.s.firstTotal>0).map(x=>({...x,p:pct(x.s)})).sort((a,b)=>a.p-b.p||b.s.wrongWords-a.s.wrongWords);}
+function renderWordNote(){
+  if(!selectedNoteId){wordNote.style.display="none";return;}const t=T(),v=V.find(x=>x.id===selectedNoteId);if(!v){wordNote.style.display="none";return;}
+  const s=getStat(v),items=Object.entries(s.wordErr).sort((a,b)=>b[1]-a[1]),p=pct(s);
+  wordNote.innerHTML=`<div class="row bw" style="margin-bottom:6px"><div><strong>${v.id}</strong> · ${titleOf(v,lang)} <span class="badge">${p===null?t.noRecord:`${p}%`}</span> <span class="badge ${s.wrongWords?"bad":""}">${t.errBadge(s.wrongWords)}</span></div><div class="row" style="margin:0"><button class="s" id="notePractice" type="button">${t.notePractice}</button><button id="noteClose" type="button">${t.close}</button></div></div>`+
+    (items.length?`<div class="chips">${items.slice(0,12).map(([w,n])=>`<span class="chip">${w}<span>${t.noteErr(n)}</span></span>`).join("")}</div>`:`<p class="sub" style="margin:0">${t.noteEmpty}</p>`);
+  wordNote.style.display="block";$("notePractice").onclick=()=>{jumpTo(v.id);inp.focus();};$("noteClose").onclick=()=>{selectedNoteId=null;renderWordNote();renderRank();};
+}
+function renderRank(){
+  const t=T(),rows=getRanked();
+  if(!rows.length){rankWrap.innerHTML=`<p class="sub" style="margin:0">${t.noRank}</p>`;return;}
+  rankWrap.innerHTML=`<table><thead><tr><th>${t.rRank}</th><th>${t.colVerse}</th><th>${t.rAcc}</th><th>${t.rErr}</th><th>${t.rRuns}</th></tr></thead><tbody>`+rows.slice(0,15).map((r,i)=>{const ac=r.p<70?"low":r.p<90?"mid":"hi",act=selectedNoteId===r.v.id?" active":"";return `<tr class="click${act}" data-id="${r.v.id}"><td>${i+1}</td><td><strong>${r.v.id}</strong> · ${titleOf(r.v,lang)}</td><td class="acc ${ac}">${r.p}% (${r.s.firstOk}/${r.s.firstTotal})</td><td>${r.s.wrongWords}</td><td>${r.s.runs}</td></tr>`;}).join("")+`</tbody></table>`;
+  rankWrap.querySelectorAll("tr.click").forEach(tr=>{tr.onclick=()=>{const id=tr.dataset.id;selectedNoteId=selectedNoteId===id?null:id;renderWordNote();renderRank();};});
+}
+function jumpTo(id){const found=queue.findIndex(v=>v.id===id);if(found>=0){qIdx=found;loadVerse();return;}const v=V.find(x=>x.id===id);if(v){queue.splice(qIdx+1,0,v);qIdx++;syncSelect();loadVerse();}}
+inp.addEventListener("input",()=>{if(mode==="full")return;const v=inp.value.trim();if(!v)return;if(lang==="ko"&&/^[ㄱ-ㅎ]$/.test(v)){checkInput();return;}if(lang!=="ko")checkInput();});
+inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();checkInput();}});
+modeSel.onchange=e=>{mode=e.target.value;applyUiLang();renderCurStat();inp.focus();};
+$("speakVerse").onclick=()=>{const v=queue[qIdx];if(v)speakText(v[lang],-1,T().ttsReadingVerse);};
+$("speakCur").onclick=()=>{if(cur<toks.length)speakText(toks[cur],cur,T().ttsReadingWord(toks[cur]));};
+$("startShadow").onclick=startShadowLoop;
+$("stopSpeech").onclick=()=>stopSpeech(false);
+if("speechSynthesis" in window)window.speechSynthesis.onvoiceschanged=populateVoices;
+$("soundToggle").onclick=()=>{soundEnabled=!soundEnabled;applyUiLang();if(soundEnabled)playFanfare(false);};
+$("testFanfare").onclick=()=>showCelebration(true,T().celebPreviewSub,false);
+$("celebReplaySound").onclick=()=>{playFanfare(lastCelebGrand);startCelebTimer(celebDuration);};
+$("celebClose").onclick=closeCelebration;celebOverlay.onclick=e=>{if(e.target===celebOverlay)closeCelebration();};
+$("celebCard").addEventListener("mouseenter",pauseCelebTimer);$("celebCard").addEventListener("mouseleave",resumeCelebTimer);
+$("selAll").onclick=()=>{selectedGroups=new Set(V.map(v=>v.g));renderScope();buildQueue();};
+$("selWeak").onclick=()=>{const weak=getRanked().filter(r=>r.p<85).map(r=>r.v);if(!weak.length){alert(T().noWeakAlert);return;}buildQueue(weak,weak.length);};
+$("startShuffle").onclick=()=>buildQueue();$("restartMini").onclick=()=>buildQueue(null,lastLimit);
+$("retryMissed").onclick=()=>{const missedVerses=queue.filter(v=>{const x=sessionLog[v.id];return x&&(x.wrongWords>0||!x.completed);});if(!missedVerses.length){alert(T().noMissedAlert);return;}buildQueue(shuffle(missedVerses),missedVerses.length);};
+$("hideSummary").onclick=()=>{$("summaryCard").style.display="none";};
+$("nextVerseBtn").onclick=()=>{qIdx=(qIdx+1)%queue.length;loadVerse();};
+$("skip").onclick=()=>{if(cur<toks.length){recordWord(true);done[cur]=true;cur++;draw();finishCheck();inp.focus();}};
+$("hint").onclick=()=>{if(cur<toks.length){recordWord(true);hinted[cur]=true;msg.textContent=T().hintBtn(firstKey(toks[cur],lang),normFull(toks[cur],lang).length);msg.className="msg";draw();renderRank();inp.focus();}};
+$("rst").onclick=loadVerse;$("all").onclick=()=>{done=toks.map(()=>true);cur=toks.length;draw();};
+$("prev").onclick=()=>{qIdx=(qIdx-1+queue.length)%queue.length;loadVerse();};$("next").onclick=()=>{qIdx=(qIdx+1)%queue.length;loadVerse();};
+$("goWeak").onclick=()=>{const r=getRanked();if(r.length){selectedNoteId=r[0].v.id;renderWordNote();renderRank();jumpTo(r[0].v.id);}};
+$("expJson").onclick=exportJson;$("impJson").onclick=()=>{jsonFile.value="";jsonFile.click();};
+jsonFile.onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)importJsonFile(f);};
+$("clrStat").onclick=()=>{if(confirm(T().clearConfirm(langLabel(lang)))){stats={};selectedNoteId=null;saveStats(lang);renderCurStat();renderWordNote();renderRank();}};
+vs.onchange=e=>{qIdx=+e.target.value;loadVerse();};
+$("lt").onclick=e=>{
+  if(e.target.tagName!=="BUTTON")return;
+  stopSpeech(false);
+  lang=e.target.dataset.l;
+  stats=loadStats(lang);
+  selectedNoteId=null;
+  applyUiLang();syncSelect();loadVerse();renderWordNote();renderRank();
+  if($("summaryCard").style.display!=="none")renderSummaryCard();
+};
+applyUiLang();renderScope();buildQueue();renderRank();
+</script>
+</body>
+</html>
